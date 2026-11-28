@@ -151,13 +151,14 @@ if spec.get("overview"):
     r = max((hi - lo).length, 2.0)
     dx, dy = spec.get("overview_dir", [0.55, -0.75])
     direction = Vector((dx, dy, 0.0)).normalized()
-    eye = c + direction * 0.85 * r + Vector((0, 0, 1.15 * r))
+    far = r * spec.get("overview_scale", 1.0)  # 和 blender_material_view.py 的整体图同一套可选参数
+    eye = c + direction * 0.85 * far + Vector((0, 0, 1.15 * far))
     for n, (blo, bhi, st, name) in info.items():
         o = scene.objects[n]
         ctr = (blo + bhi) / 2
         tall_thin = (bhi.z - blo.z) > 1.2 and min(bhi.x - blo.x, bhi.y - blo.y) < 0.35
         ceiling_like = "ceiling" in name or "roof" in name or (bhi.z > room_top - 0.05 and (bhi.z - blo.z) < 0.15)
-        near_wall = st and tall_thin and (ctr - c).dot(direction) > 0.2 * r
+        near_wall = st and tall_thin and (ctr - c).dot(direction) > spec.get("overview_hide", 0.2) * r
         o.hide_render = ceiling_like or near_wall
     scene.render.film_transparent = True
     cam_data.shift_x = cam_data.shift_y = 0.0

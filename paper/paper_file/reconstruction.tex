@@ -3,49 +3,48 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/small-object-results.pdf}
-\caption{\textbf{Six held-out rooms, 857 targets.} \textbf{a}, Outcome by
-target size: solid bars are correctly placed targets (count below each
-bar, the largest in bold), hatched extensions are matched but misplaced. \textbf{b}, Share of targets
-under 50\,cm correctly placed in each room; the diamond is a second
-Checklist run with identical settings. \textbf{c}, Correct placements under
-50\,cm against the share of reconstructed instances that match any target.
-Squares score an inventory's boxes directly, with no agent, and the arrow
-leads to the run of the agent that was given them.}
+\caption{\textbf{Six held-out rooms, 857 targets; higher is better in every
+panel.} \textbf{a}, Outcome by target size: solid bars are correctly placed
+targets (count below each bar, the largest in bold), hatched extensions are
+matched but misplaced. \textbf{b}, Share of targets under 50\,cm correctly
+placed in each room; the diamond is a second Checklist run with identical
+settings. \textbf{c}, Correct placements under 50\,cm against the share of
+reconstructed instances that match any target. Squares score an inventory's
+boxes directly, with no agent, and the arrow leads to the agent run that was
+given them: the Checklist agent ends below its own input boxes.}
 \label{fig:results}
 \end{figure}
 
-\textbf{Placement across six rooms.}
-Checklist correctly placed 142 of 543 targets under 50\,cm, compared with
-6 for the baseline, 71 for All objects and 101 for Inventory
-(Figure~\ref{fig:results}a). For the 264 targets under 20\,cm, correct
-placements increased from 0 (baseline) to 21 (All objects), 36 (Inventory)
-and 50 (Checklist). Across all sizes, the corresponding counts were 83, 198,
-237 and 284 of 857. Coverage also improved: the share of small targets with
-a matched instance rose from 2\% for the baseline to 34\% for Inventory
-and 53\% for Checklist. Randomly displacing each Checklist instance by
-0.5 to 1.5\,m reduced correct small-object placements to about four.
-The variants retained the same ordering when each room received equal weight
-(3\%, 23\%, 29\% and 32\% correctly placed) and under the stricter
-box-overlap criterion (Table~\ref{tab:six-rooms}, Appendix~\ref{app:small}).
+\textbf{Every variant beats the baseline in every room, and the instruction
+alone gives half the gain.}
+The baseline correctly placed 6 of 543 targets under 50\,cm. All objects,
+which changes only the instruction, placed 71, Inventory 101 and Checklist
+142, and 155 in a second run (Figure~\ref{fig:results}a). For the 264
+targets under 20\,cm the counts were 0, 21, 36 and 50, and across all sizes
+83, 198, 237 and 284 of 857. All three variants and both Checklist runs
+improved on the baseline in every room ($p=0.031$ for each, the smallest
+two-sided value of an exact sign-flip test over six rooms). Randomly
+displacing each Checklist instance by 0.5 to 1.5\,m left about four correct
+placements, so the counts do not come from building more boxes.
 
-All three variants improved on the baseline in every room, including both
-Checklist runs ($p=0.031$ for each comparison, the smallest attainable
-two-sided $p$-value in an exact sign-flip test over six rooms).
-Checklist had the highest pooled counts in both runs (142 and 155), but
-exceeded Inventory in only three rooms in the first run and five in the
-second. Per-room counts changed by $-11$ to $+16$ between Checklist runs.
-The pooled ordering among variants is therefore descriptive: for the two
-Checklist runs, respectively, $p=0.094$ and $0.062$ versus All objects and
-$p=0.25$ and $0.094$ versus Inventory
-(Figure~\ref{fig:results}b, Table~\ref{tab:paired}).
+\textbf{Checklist leads the pooled counts, but not significantly.}
+Checklist doubled All objects (142 against 71; $p=0.094$, and $0.062$ for the
+second run) and led Inventory by 41 ($p=0.25$ and $0.094$). It exceeded
+Inventory in three rooms in the first run and five in the second, per-room
+counts moved by $-11$ to $+16$ between its two runs, and rooms 2 and 6 hold
+386 of the 543 targets and 38 of the 41 extra placements
+(Figure~\ref{fig:results}b, Table~\ref{tab:paired}). With each room weighted
+equally, the baseline and the three variants place 3\%, 23\%, 29\% and 32\%. Under
+box overlap the counts are 6, 40, 47 and 53: the order holds, but Checklist's
+margin over Inventory falls from 41 placements to 6
+(Table~\ref{tab:six-rooms}).
 
 \begin{figure}[t]
 \centering
 \setlength{\tabcolsep}{0.8pt}
 \begin{tabular}{@{}c@{\hspace{2pt}}cccccc@{}}
 & \colhead{Video frame} & \colhead{AHa-3D baseline} & \colhead{All objects} & \colhead{Inventory} & \colhead{Checklist (ours)} & \colhead{Checklist + materials} \\[1pt]
-\qualrow{Room 1}{42897538}{38 targets $<$ 50\,cm}{1 correct}{9}{8}{\textbf{18}}
-\qualrow{Room 2}{42898849}{258 targets}{0}{15}{22}{\textbf{33}}
+\qualrow{Room 2}{42898849}{258 targets $<$ 50\,cm}{0 correct}{15}{22}{\textbf{33}}
 \qualrow{Room 6}{44358442d}{128 targets}{0}{20}{34}{\textbf{61}}
 \end{tabular}
 \caption{\textbf{The same view under four variants.} Columns two to five
@@ -57,50 +56,78 @@ annotated counterpart. Last column: the Checklist scene after AHa-3D's
 appearance pass, geometry unchanged. Counts are correct placements under 50\,cm in the whole room, not in the
 view. Rooms and frames were chosen to show small objects;
 Figure~\ref{fig:qual-all} shows all six rooms, including the three in which
-Inventory placed more.}
+Inventory placed more than Checklist.}
 \label{fig:qual}
 \end{figure}
 
-Figure~\ref{fig:qual} illustrates the difference in coverage. The baseline
-reconstructed the lamp, television and stove but omitted the smaller items
-around them. All objects and Inventory recovered logs, bowls and shelf
-contents, often with placement errors. Checklist also reconstructed individual
-postcards in room 6. These appear green because CA-1M has no per-card annotations.
+In Figure~\ref{fig:qual}, the baseline built the stove and shelves but
+none of the items around them; the variants recovered logs and shelf
+contents, often misplaced, and Checklist built the postcards one by one.
 
-\textbf{Mesh generation.}
-On the 312 small targets in the first three rooms, Inventory correctly
-placed 39, compared with 28 for Required generation and 32 for Selective
-generation. Table~\ref{tab:small-placement} gives the comparison for the
-20 to under 50\,cm subset. Both generation variants relied mainly on
-primitives: ten of 160 generation attempts were accepted, and five generated
-assets remained in the saved scenes.
+\begin{table}[t]
+\centering\small
+\caption{Where the 194 small targets located by the checklist's boxes end up
+in the agent's scene. The last row is a rescoring, not an agent run.}
+\label{tab:fate}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Targets under 50\,cm & Run 1 & Run 2 \\
+\midrule
+Located by the boxes, kept by the agent & 102 & 109 \\
+Located, entry built but instance displaced & 57 & 53 \\
+Located, entry merged as duplicate or part & 35 & 32 \\
+Located, entry skipped & 0 & 0 \\
+Not located by the boxes, placed by the agent & 40 & 46 \\
+\midrule
+Correctly placed by the agent & 142 & 155 \\
+\quad if built instances stayed at their entry's center & 165 & 178 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Detection and placement.}
-Scored directly against Eq.~\ref{eq:center-size}, the revised inventory
-correctly located 194 of 543 small targets, compared with 84 for Boxer
-(Figure~\ref{fig:results}c). Reconstruction improved on Boxer's boxes
-(101 correct placements) but fell below the revised inventory in both
-Checklist runs (142 and 155). The first Checklist run thus placed 52 fewer
-small targets than its input boxes. It also increased the share of instances
-matching an annotation from 23\% of 2{,}287 input entries to 51\% of
-reconstructed instances. The agent classified 647 entries as duplicates,
-727 as parts, 851 as built and 62 as skipped.
+\textbf{The inventory locates more targets than the agent places.}
+Scored directly, as if every box were a finished object, the checklist's
+boxes (the revised inventory after merging) pass Eq.~\ref{eq:center-size}
+for 194 small targets and box overlap for 72, against 84 and 61 for Boxer's
+(Figure~\ref{fig:results}c).
+The agent given Boxer's boxes ends above them by Eq.~\ref{eq:center-size}
+(101) and below them by overlap (47). The agent given the checklist ends
+below its boxes on both (142 and 53). Table~\ref{tab:fate} traces the 194.
+The agent kept 102. It built the entries of 57 others, but the instance ended
+out of tolerance or matched elsewhere: of the 676 built entries under
+50\,cm, 35\% moved more than 10\,cm from the entry's center (median
+5.9\,cm). It merged 35 into other instances and skipped none. Moving
+each built instance back to its entry's center would score 165 by
+Eq.~\ref{eq:center-size} and 70 by overlap (Table~\ref{tab:counterfactual}):
+it recovers 54 placements and gives up 31 that the agent had gained by moving
+an object, a net of 23. What the agent adds is selection (23\% of the
+2{,}287 entries match a target, against 51\% of its 922 instances) and 40
+targets the boxes had missed.
 
-\textbf{Placement errors.}
-Checklist matched 286 targets under 50\,cm, compared with 182 for Inventory.
-Of the 144 misplaced Checklist targets, 104 failed the center-distance
-criterion alone, 17 failed the size criterion alone and 23 failed both.
-The median center distance across all matched small targets was 9.9\,cm,
-close to the 10\,cm minimum tolerance and within 1\,cm of the medians for
-All objects and Inventory.
+\textbf{Most misplacements are small center offsets.}
+Of the 144 matched but misplaced Checklist targets, 104 failed on center
+distance alone, 17 on size alone and 23 on both. The median center distance
+over matched small targets was 9.9\,cm, at the 10\,cm floor, and the order
+of the variants is the same at every floor from 5 to 30\,cm
+(Figure~\ref{fig:tolerance}).
 
-\textbf{Unmatched instances.}
-In the first three rooms, 39 of 208 All objects instances and 24 of 198
-Inventory instances had no matching target. One author reviewed all 63
-against the video. Of these, 22 were correctly located but unannotated,
-27 corresponded to real objects with placement errors, five were duplicates
-and nine were absent from the video. Across six rooms, Checklist produced
-922 instances, 843 from entries marked as built. Of the 451 unmatched
-instances, 168 were postcards on one wall and 108 were ornaments on one
-tree, neither annotated individually in CA-1M. The remaining unmatched
-Checklist instances were not reviewed.
+\textbf{Most unmatched instances are postcards and ornaments.}
+Checklist built 922 instances and 451 matched no target, against 62 of 413
+for Inventory. Of the 451, 168 are postcards on one wall and 108 ornaments on
+one tree, which CA-1M does not annotate one by one; excluding them, 73\% of
+Checklist's instances match a target. The rest were not audited
+(Appendix~\ref{app:small}, Table~\ref{tab:unmatched}).
+
+\textbf{Mesh generation did not help.}
+On the 312 small targets of the first three rooms, Inventory placed 39,
+Required generation 28 and Selective generation 32; only ten of 160
+generated meshes passed the acceptance check (Appendix~\ref{app:small},
+Tables~\ref{tab:small-placement} and~\ref{tab:existing-cost}).
+
+\textbf{The gains cost time, and agent review did not track them.}
+All objects improved placement at no extra time or cost (\$12.36 against
+\$14.13 per room, 59 against 62 minutes), but the two Checklist runs took 79
+and 113 minutes and \$13.28 and \$20.15 (Table~\ref{tab:six-rooms}), so the
+gains beyond All objects were not free. The agent's own scene review accepted
+five of six baseline scenes, which together correctly placed 5 of 527 small
+targets, and one of the 24 scenes of the other variants.

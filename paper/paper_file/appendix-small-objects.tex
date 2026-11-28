@@ -9,6 +9,10 @@ $s=1$ to test the reconstruction's own scale
 gain was five placements by center and size, one by fitted-scale overlap and
 zero by fixed-scale overlap.
 
+Table~\ref{tab:small-placement} reports the 20 to under 50\,cm bin because
+the first three rooms hold enough such targets (174) to compare the four
+criteria; under 20\,cm no variant correctly placed more than nine.
+
 \begin{table}[!htbp]
 \centering\small
 \caption{Targets from 20 to under 50\,cm correctly placed, out of 174 in the
@@ -114,7 +118,10 @@ of the 216 smallest targets; without that room, the gain is from 18\% to
 were fixed, the revised inventory placed 32\% of targets under 20\,cm and
 41\% of those from 20 to under 50\,cm, and 32\% and 39\% after the
 Checklist's duplicate removal (the 194 of Table~\ref{tab:six-rooms}),
-against 6\% and 25\% for Boxer.
+against 6\% and 25\% for Boxer. The last step of Table~\ref{tab:inventory}, moving
+boxes onto their support and sharing sizes within a category, costs four
+points in the 20 to under 50\,cm bin. We kept it because it removes floating
+and unevenly sized boxes that the agent would otherwise copy into the scene.
 
 \begin{table}[!htbp]
 \centering\small
@@ -135,6 +142,89 @@ SAM~3, fixed categories & 745 & 34\% & 27\% & 13\% & 69\% & 39\% \\
 + windows, room categories & 2{,}123 & 20\% & 82\% & 61\% & 81\% & 50\% \\
 + MoGe-2 depth & 2{,}295 & 19\% & 81\% & 58\% & 79\% & 55\% \\
 + support and shared size & 2{,}295 & 19\% & 81\% & 58\% & 79\% & 51\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Tracing located targets.}
+Table~\ref{tab:fate} follows each small target that the checklist's boxes
+pass by Eq.~\ref{eq:center-size} into the agent's scene, through the entry
+that matched it and the agent's recorded decision for that entry. In the
+first run, the 57 displaced cases are 26 in which the entry's own instance
+matched the target but fell out of tolerance, and 31 in which that instance
+did not match the target at all (17 of these targets had no match and 14
+were matched, out of tolerance, by another instance). The 35 merged cases
+are 27 entries labelled duplicate and 8 labelled part. The second run gives
+24 and 29, and 21 and 11. No located target belonged to a skipped entry in
+either run. Table~\ref{tab:counterfactual} rescores both runs after moving
+each built instance to its entry, either the center alone or the whole box.
+Keeping the agent's size and the entry's center scores best under both
+criteria, so the entries locate small objects better than the agent's
+edits do, while the agent sizes them better than the entries. The gain is a
+net figure. In the first run, moving the centers back makes 54 targets
+correct and 31 incorrect, the latter being placements the agent had earned
+by moving an object away from its entry (45 and 22 in the second run). These
+are rescorings of saved scenes, not runs in which the agent was asked to
+keep the positions.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Correctly placed targets under 50\,cm (of 543) when built instances
+are moved back to their checklist entries. Rescoring of the two saved
+Checklist runs.}
+\label{tab:counterfactual}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Center and size} & \multicolumn{2}{c}{Box overlap} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Scene & Run 1 & Run 2 & Run 1 & Run 2 \\
+\midrule
+As built by the agent & 142 & 155 & 53 & 57 \\
+Built instances at their entry's center, own size & \textbf{165} & \textbf{178} & 70 & \textbf{72} \\
+Built instances replaced by their entry's box & 161 & 173 & 56 & 67 \\
+\midrule
+Checklist boxes alone, no agent & 194 & 194 & \textbf{72} & \textbf{72} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/small-object-tolerance.pdf}
+\caption{Correct placements under 50\,cm as the floor of the center
+tolerance in Eq.~\ref{eq:center-size} moves from 5 to 30\,cm (six held-out
+rooms, 543 targets). The order of the baseline and the three variants, and of the two
+inventories scored without an agent, is the same at every floor; the dashed
+line marks the 10\,cm used in the paper.}
+\label{fig:tolerance}
+\end{figure}
+
+\textbf{Unmatched instances of Checklist.}
+Table~\ref{tab:unmatched} groups the 451 first-run Checklist instances that
+match no target by the name the agent gave them. Of these, 420 come from
+entries the agent labelled built and 31 have no entry. By their own size,
+352 are under 20\,cm, 68 from 20 to under 50\,cm and 31 larger. The postcards, ornaments and banner letters
+are real objects that CA-1M annotates as a group or not at all. We did not
+check the remaining instances against the video. For All objects and
+Inventory, one author did check every unmatched instance of the first three
+rooms (39 of 208 and 24 of 198): of the 63, 22 were correctly located but
+unannotated, 27 were real objects with placement errors, five were
+duplicates and nine were absent from the video.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The 451 unmatched instances of the first Checklist run, by the
+agent's own category name.}
+\label{tab:unmatched}
+\begin{tabular}{lrl}
+\toprule
+Category & Instances & Where \\
+\midrule
+Postcards on a wall (\texttt{poster}) & 168 & room 6 \\
+Tree ornaments (\texttt{ornament}) & 108 & room 2 \\
+Books & 35 & rooms 6 and 2 \\
+Letters of a banner & 14 & room 2 \\
+Other, 62 category names & 126 & all rooms \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -184,6 +274,7 @@ hand-picked frame. Checklist was below Inventory in rooms 3, 4 and 5.}
 \caption{The six held-out rooms as whole scenes: the first Checklist run of
 each room after AHa-3D's appearance pass, with the ceiling and the walls
 nearest the camera hidden. Geometry is the scored scene; the materials and
-lights come from a separate agent run and are not scored.}
+lights come from a separate agent run and are not scored. The figure is
+included to show the complete scenes, not as evidence for a result.}
 \label{fig:rooms-materials}
 \end{figure}
