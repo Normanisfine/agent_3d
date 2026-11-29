@@ -131,9 +131,9 @@
 \foreach \x in {4.6,9.4}{
   \fill[gold!38!white] (\x-0.2,-4.92) -- (\x+0.04,-4.92) -- (\x+0.04,-4.8) -- (\x+0.24,-5.0) -- (\x+0.04,-5.2) -- (\x+0.04,-5.08) -- (\x-0.2,-5.08) -- cycle;}
 % 白膜大图右下角的小图：同一个房间不给清单时建出来的样子
-\draw[draw=blueS, line width=0.45pt, rounded corners=2.5pt, fill=white, blur shadow={shadow blur steps=4, shadow xshift=0pt, shadow yshift=-0.6pt, shadow blur radius=1.2pt, shadow opacity=15}] (8.42,-5.25) rectangle (9.92,-6.39);
-\pimg{9.17}{-5.72}{1.38}{0.88}{hero_base.jpg}
-\node[inner sep=0pt, font=\fsC, text=ink2] at (9.17,-6.27) {baseline: \textcolor{ink}{\textbf{37}}};
+\draw[draw=blueS, line width=0.45pt, rounded corners=2.5pt, fill=white, blur shadow={shadow blur steps=4, shadow xshift=0pt, shadow yshift=-0.6pt, shadow blur radius=1.2pt, shadow opacity=15}] (8.42,-5.25) rectangle (10.32,-6.39);
+\pimg{9.37}{-5.72}{1.38}{0.88}{hero_base.jpg}
+\node[inner sep=0pt, font=\fsC, text=ink2] at (9.37,-6.27) {baseline: \textcolor{ink}{\textbf{37}} instances};
 \node[hero] (h1) at (2.2,-6.56) {REFERENCE GEOMETRY};
 \node[hero] (h2) at (7.0,-6.56) {EDITABLE WHITEBOX};
 \node[hero] (h3) at (11.8,-6.56) {FINISHED SCENE};
@@ -143,7 +143,7 @@
 \fill[gold] (0,-6.96) rectangle (0.065,-7.3);
 \node[anchor=west, inner sep=0pt, font=\fsH\bfseries, text=ink] (hB) at (0.17,-7.13) {THIS WORK};
 \draw[hair, line width=0.5pt] ($(hB.east)+(0.16,0.13)$) -- ($(hB.east)+(0.16,-0.13)$);
-\node[anchor=west, inner sep=0pt, font=\fsT, text=ink2] (hB2) at ($(hB.east)+(0.3,-0.01)$) {three additions};
+\node[anchor=west, inner sep=0pt, font=\fsT, text=ink2] (hB2) at ($(hB.east)+(0.3,-0.01)$) {our changes};
 \draw[hair, line width=0.4pt] ($(hB2.east)+(0.15,0.01)$) -- (14,-7.13);
 
 % --- 1 小物体清单
@@ -188,7 +188,7 @@
 \node[anchor=west, inner sep=0pt, font=\fsB, text=ink2] at (7.825,-10.31) {reviewed edits};
 
 % --- 3 物理属性
-\module{10.75}{14}{purp}{3}{PHYSICAL PROPERTIES}
+\module{10.75}{14}{purp}{3}{PHYSICS PILOT}
 \rimg{12.375}{-8.74}{2.7}{1.36}{b3_phys.jpg}
 \bul{10.93}{-9.62}{VoMP density per object}
 \bul{10.93}{-9.9}{rigid-body rest and push tests}

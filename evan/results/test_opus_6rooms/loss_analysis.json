@@ -1,0 +1,165 @@
+{
+ "fate": {
+  "A5": {
+   "kept correct": 102,
+   "agent correct, box not correct": 40,
+   "misplaced: built from this entry, then moved or resized": 26,
+   "misplaced: matched by another instance (entry duplicate)": 19,
+   "misplaced: matched by another instance (entry built)": 14,
+   "no match: entry built, instance matched elsewhere or too far": 14,
+   "no match: entry marked duplicate": 8,
+   "misplaced: matched by another instance (entry part)": 4,
+   "no match: entry marked part": 4,
+   "no match: entry built, instance not in the scored scene": 3
+  },
+  "A5s1": {
+   "kept correct": 109,
+   "agent correct, box not correct": 46,
+   "misplaced: built from this entry, then moved or resized": 24,
+   "misplaced: matched by another instance (entry duplicate)": 17,
+   "no match: entry built, instance matched elsewhere or too far": 15,
+   "misplaced: matched by another instance (entry built)": 14,
+   "no match: entry marked part": 10,
+   "no match: entry marked duplicate": 4,
+   "misplaced: matched by another instance (entry part)": 1
+  }
+ },
+ "displacement": {
+  "A5": {
+   "built entries with a scored instance": 843,
+   "of them entries under 50 cm": 676,
+   "median center shift, entries under 50 cm (cm)": 5.9,
+   "share shifted more than 10 cm": 0.354,
+   "share shifted more than 20 cm": 0.145,
+   "share with longest side changed by more than a third": 0.16
+  },
+  "A5s1": {
+   "built entries with a scored instance": 822,
+   "of them entries under 50 cm": 665,
+   "median center shift, entries under 50 cm (cm)": 5.3,
+   "share shifted more than 10 cm": 0.31,
+   "share shifted more than 20 cm": 0.116,
+   "share with longest side changed by more than a third": 0.206
+  }
+ },
+ "counterfactual": {
+  "A5": {
+   "as run, D": 142,
+   "built instances at their entry box, D": 161,
+   "built instances at their entry center, own size, D": 165,
+   "checklist boxes alone, D": 194,
+   "as run, I": 53,
+   "built instances at their entry box, I": 56,
+   "built instances at their entry center, own size, I": 70,
+   "checklist boxes alone, I": 72
+  },
+  "A5s1": {
+   "as run, D": 155,
+   "built instances at their entry box, D": 173,
+   "built instances at their entry center, own size, D": 178,
+   "checklist boxes alone, D": 194,
+   "as run, I": 57,
+   "built instances at their entry box, I": 67,
+   "built instances at their entry center, own size, I": 72,
+   "checklist boxes alone, I": 72
+  }
+ },
+ "tolerance": {
+  "A0": {
+   "5 cm": 5,
+   "7.5 cm": 5,
+   "10 cm": 6,
+   "15 cm": 8,
+   "20 cm": 10,
+   "30 cm": 11
+  },
+  "A1": {
+   "5 cm": 51,
+   "7.5 cm": 59,
+   "10 cm": 71,
+   "15 cm": 92,
+   "20 cm": 111,
+   "30 cm": 130
+  },
+  "A2": {
+   "5 cm": 71,
+   "7.5 cm": 86,
+   "10 cm": 101,
+   "15 cm": 120,
+   "20 cm": 133,
+   "30 cm": 158
+  },
+  "A5": {
+   "5 cm": 87,
+   "7.5 cm": 109,
+   "10 cm": 142,
+   "15 cm": 185,
+   "20 cm": 209,
+   "30 cm": 246
+  },
+  "A5s1": {
+   "5 cm": 108,
+   "7.5 cm": 132,
+   "10 cm": 155,
+   "15 cm": 197,
+   "20 cm": 224,
+   "30 cm": 259
+  },
+  "boxer": {
+   "5 cm": 74,
+   "7.5 cm": 78,
+   "10 cm": 84,
+   "15 cm": 96,
+   "20 cm": 103,
+   "30 cm": 107
+  },
+  "checklist": {
+   "5 cm": 140,
+   "7.5 cm": 164,
+   "10 cm": 194,
+   "15 cm": 240,
+   "20 cm": 258,
+   "30 cm": 279
+  }
+ },
+ "unmatched": {
+  "total": 451,
+  "by size": {
+   "XS": 352,
+   "S": 68,
+   "M": 28,
+   "L": 3
+  },
+  "by origin": {
+   "no checklist entry": 31,
+   "from a built checklist entry": 420
+  },
+  "top categories": {
+   "poster": 168,
+   "ornament": 109,
+   "book": 35,
+   "letter": 14,
+   "bauble": 9,
+   "hanger": 7,
+   "coat": 6,
+   "picture_frame": 5,
+   "towel": 5,
+   "biscuit": 4,
+   "plate": 4,
+   "box": 4,
+   "cable": 3,
+   "ceiling_light": 3,
+   "firewood": 3,
+   "plant": 3,
+   "star": 3,
+   "rug": 3,
+   "tap": 3,
+   "coaster": 3,
+   "plug": 2,
+   "kitchen_base_cabinets": 2,
+   "faucet": 2,
+   "mirror": 2,
+   "wreath": 2
+  }
+ }
+}

@@ -6,6 +6,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{enumitem}
 \definecolor{okblue}{HTML}{2A78D6}
 \definecolor{misorange}{HTML}{EB6834}
 \definecolor{extragreen}{HTML}{1BAF7A}
@@ -21,34 +22,56 @@
  & \cnt{#3} & \cnt{#4} & \cnt{#5} & \cnt{#6} & \cnt{#7} & \\[2pt]}
 \usepackage[hidelinks]{hyperref}
 \makeatletter
-\renewcommand{\@noticestring}{CIS 6220 final-project draft. November 2026.}
+\renewcommand{\@noticestring}{CIS 6220 final project. December 2026.}
 \makeatother
-\title{Agentic Scene Reconstruction:\\Small Objects, Execution Efficiency, and Cost}
+\title{Harness Design for Agentic Scene Reconstruction:\\Small Objects and the Cost of Waiting}
 \author{Yifan Hu \qquad Mingjian Li \qquad Yujing Li\\University of Pennsylvania\\CIS 6220: Deep Learning at Scale}
 \begin{document}
 \maketitle
 \begin{abstract}
-Frontier multimodal models can now use 3D software such as Blender to reconstruct editable scenes from video. However, existing agent harnesses such as AHa-3D face two fundamental bottlenecks: they systematically omit small, interactive objects, and their monolithic execution loops incur high latency and token costs from sequential builds and repetitive status polling. In this work, we show that agent harness design---how tasks are structured, coordinated, and executed---is central to overcoming both quality and efficiency limits. Taking AHa-3D as our baseline, we introduce two key designs: first, a structured visual inventory and accounting checklist that guides the agent to systematically identify and place fine-grained objects; second, a decoupled execution architecture that extracts a scene dependency graph, enabling independent objects to be built in parallel while offloading task scheduling to a programmatic controller. Across six held-out real-world rooms in CA-1M, our checklist increases correct small-object placements by over twentyfold (from 6 to 142 on objects under 50\,cm). Concurrently, parallel dispatch reduces Blender build time by 41\%, while programmatic scheduling cuts token cost by 72\% while correctly placing more objects than the baseline. Together, these results demonstrate that agent harness design can simultaneously improve 3D reconstruction fidelity and significantly reduce inference overhead.
+Coding agents can now rebuild a room in Blender from a handheld video. We
+study two limits of one such system, AHa-3D, that lie in its harness: what the
+agent is asked to build, and how its work is scheduled. A single instruction
+turns out to be the largest lever for small objects, the agent then places
+fewer small objects than its inventory already locates, and waiting, not
+building, dominates the cost of a supervised parallel run. \textbf{Small
+objects.} On six held-out CA-1M rooms, AHa-3D correctly places 6 of 543
+annotated objects under 50\,cm. Asking for every visible object raises this to
+71, a detector inventory to 101, and a denser inventory with a checklist on
+which the agent accounts for every entry to 142. Each step beats the baseline
+in every room, although differences between steps are not significant on six
+rooms. The checklist's boxes alone locate 194 objects; the agent loses 92 of
+them, most by moving objects it had built, and adds 40 of its own.
+\textbf{Execution.} On one AI2-THOR room, with one run per controller, an
+agent supervising parallel workers spent 71\% of its input tokens waiting. A
+Python scheduler that takes over dispatch and waiting cut estimated token cost
+by 60\% relative to AHa-3D, while completing less of its plan. The two changes
+were evaluated separately.
 \end{abstract}
 
 \section{Introduction}
-Transforming monocular video into editable, interactive 3D digital twins is essential for embodied AI and robotics. Frontier multimodal models have enabled agentic scene reconstruction, where models author procedural code in Blender to iteratively assemble virtual rooms. In this work, we study \textbf{AHa-3D}~\cite{aha3d}, a pioneering baseline harness that reconstructs 3D scenes from handheld video, and evaluate it on two complementary benchmarks: \textbf{AI2-THOR}~\cite{ai2thor}, a synthetic interactive environment that provides precise ground-truth geometry for controlled experimentation, and \textbf{CA-1M}~\cite{ca1m}, a real-world dataset of handheld RGB videos exhaustively annotated with 3D bounding boxes down to clutter under 20\,cm.
+Editable 3D scenes built from monocular video matter for embodied AI, where a robot acts on the cups, remotes and cushions of a room and not on its walls. Frontier multimodal models have enabled agentic scene reconstruction, in which a model writes Blender code and revises it against renders. We study \textbf{AHa-3D}~\cite{aha3d}, an open-source software harness that reconstructs rooms from handheld video, on \textbf{CA-1M}~\cite{ca1m}, real videos annotated exhaustively with 3D boxes down to clutter under 20\,cm, and \textbf{AI2-THOR}~\cite{ai2thor}, a synthetic environment with exact geometry.
 
-Evaluating AHa-3D on these benchmarks exposes two fundamental bottlenecks. First, the baseline systematically omits the fine-grained objects that make a space functionally useful: in AI2-THOR, original AHa-3D correctly placed only the laptop among 18 annotated objects under 50\,cm (Figure~\ref{fig:settings}, right), while across six held-out CA-1M rooms, AHa-3D omitted 531 of 543 small objects entirely (Figure~\ref{fig:qual}). Second, the baseline relies on a monolithic, sequential execution loop where a single agent alternates between code authoring and execution monitoring. In practice, runs averaged over an hour per room, and in our experiments an agent supervisor spent millions of tokens in repetitive sleep loops while waiting for Blender processes to finish.
+AHa-3D exposes two bottlenecks that a change of harness can address. First, it omits the small objects that make a room useful: across six held-out CA-1M rooms it left 531 of 543 objects under 50\,cm without any reconstruction (Figure~\ref{fig:results}a), and on an AI2-THOR room it correctly placed one of 18. Second, one agent builds and revises the whole room in sequence: that AI2-THOR run took 42 minutes and 18.3 million tokens, and CA-1M runs averaged over an hour.
 
-We demonstrate that both fidelity and efficiency bottlenecks can be substantially mitigated through agent harness design. Taking AHa-3D as our baseline, we introduce two architectural changes. First, to overcome small-object omission, we scaffold the agent with a multi-scale visual inventory of 3D boxes and crops, coupled with an explicit accounting checklist that requires the agent to classify each candidate as built, duplicate, part, or skipped. Second, to eliminate execution overhead, we decouple scene planning from construction: an explicit dependency graph allows independent objects to be synthesized in parallel across concurrent Blender workers, while a programmatic Python scheduler replaces the model in managing task dispatch and waiting on workers.
-
-Our empirical findings confirm the efficacy of this harness redesign. Across six held-out CA-1M rooms, our checklist increases correct placements of objects under 50\,cm from 6 to 142 (over a twentyfold gain), with objects under 20\,cm rising from zero to 50. In system benchmarks, concurrent worker dispatch shortens Blender build time by 41\%, while programmatic scheduling cuts token cost by 72\% relative to agent supervision while placing more objects than the baseline. Appendix~\ref{sec:physics-plan} examines how the recovered objects respond to a push.
+We address each with a change to the harness. For small objects, the agent receives a multi-scale visual inventory of 3D boxes and crops, and a checklist on which it must label every entry as built, duplicate, part or skipped. For execution, a planning agent extracts a dependency graph so that independent objects are built by parallel Blender workers. An agent supervising those workers spent 71\% of its input tokens on calls that only slept or polled (Appendix~\ref{app:tokens}), so a second controller moves dispatch and waiting into a Python scheduler. Our contributions:
+\begin{itemize}[leftmargin=1.3em,itemsep=0.5pt,topsep=1pt,parsep=0pt]
+\item A size-binned evaluation on CA-1M that separates objects never built from objects built in the wrong place, with thresholds fixed before held-out scoring.
+\item Three changes for small objects: an all-objects instruction, a detector inventory, and a revised inventory with a checklist. Correct placements under 50\,cm rise from 6 of 543 to 71, 101 and 142. Each beats the baseline in all six rooms; differences among them are not significant.
+\item A diagnosis of what remains: the checklist's boxes alone locate 194 small targets, of which the agent keeps 102, displaces 57 and merges 35 into other instances.
+\item Two controllers for parallel builds, compared on one AI2-THOR room: a Python scheduler cut estimated token cost by 60\% relative to AHa-3D while completing less of its plan.
+\end{itemize}
+The two studies were not combined. Appendix~\ref{sec:physics-plan} adds a pilot test of how recovered objects respond to a push.
 
 \section{Related Work}
 \textbf{Agentic 3D scene reconstruction.}
 While early methods align CAD models to partial scans~\cite{scan2cad,litereality}, recent works leverage vision-language models to author editable 3D environments via procedural code~\cite{aha3d,legoanything,scenesmith}. Frameworks like VIGA~\cite{viga} and LEGO-Anything~\cite{legoanything} iteratively refine Blender geometry from single images, while SceneConductor~\cite{sceneconductor} and LiteReality-Agent~\cite{literealityagent} orchestrate specialist agents to infer layouts and resolve collisions from RGB-D inputs. In contrast, our focus is reconstructing interactive digital twins from monocular RGB video, directly addressing the systematic omission of fine-grained manipulable clutter.
 
 \textbf{Small-object detection and lifting.}
-Recovering fine-grained objects from video requires identifying small items across cluttered viewpoints. While Boxer~\cite{boxer} lifts open-world 2D detections to 3D bounding boxes, small objects often cover few pixels in global frames. Multi-scale sliced inference (SAHI)~\cite{sahi} and high-resolution segmentors like SAM~3~\cite{sam3} significantly improve coverage, which can be lifted via metric monocular depth (MoGe-2)~\cite{moge2} or multi-view geometry ($\pi^3$)~\cite{pi3}. We build upon these primitives to investigate the challenge beyond detection: guiding an agent to systematically verify, build, and place these candidates.
+Recovering fine-grained objects from video requires identifying small items across cluttered viewpoints. While Boxer~\cite{boxer} lifts open-world 2D detections to 3D bounding boxes, small objects often cover few pixels in global frames. Multi-scale sliced inference (SAHI)~\cite{sahi} and high-resolution segmentors like SAM~3~\cite{sam3} significantly improve coverage, which can be lifted via metric monocular depth (MoGe-2)~\cite{moge2} or multi-view geometry ($\pi^3$)~\cite{pi3}. Our revised inventory adapts SceneRig's detection stage~\cite{scenerig}. What we add is the accounting checklist and a measurement of what an agent then does with each detection.
 
 \textbf{Efficient agent coordination.}
-Scaling multi-agent workflows necessitates minimizing redundant inference and idle latency. LLMCompiler~\cite{llmcompiler} parallelizes independent tool calls, while systems like Fast-SAM3D~\cite{fastsam3d} and FrugalGPT~\cite{frugalgpt} reduce per-call compute via caching and model cascading. However, authoring interconnected 3D scenes introduces state dependencies (e.g., placing objects upon supporting furniture). We resolve this by extracting a scene dependency graph, enabling concurrent Blender worker synthesis and offloading polling to a zero-token programmatic scheduler.
+Scaling multi-agent workflows necessitates minimizing redundant inference and idle latency. LLMCompiler~\cite{llmcompiler} parallelizes independent tool calls, while systems like Fast-SAM3D~\cite{fastsam3d} and FrugalGPT~\cite{frugalgpt} reduce per-call compute via caching and model cascading. However, authoring interconnected 3D scenes introduces state dependencies (e.g., placing objects upon supporting furniture). Unlike independent tool calls, edits to one Blender scene conflict. Our controllers therefore build in separate scene copies, review each edit before merging it, and in one variant move waiting to a scheduler that uses no model tokens.
 
 \section{Methods}
 \input{small-object-method}
@@ -57,20 +80,21 @@ Scaling multi-agent workflows necessitates minimizing redundant inference and id
 \section{Experiments}
 \subsection{Experimental setting}
 We evaluate small-object reconstruction on CA-1M~\cite{ca1m} and harness
-efficiency on AI2-THOR~\cite{ai2thor} (Figure~\ref{fig:settings}).
+efficiency on AI2-THOR~\cite{ai2thor} (Figure~\ref{fig:settings} in the
+appendix). The two studies use different models, so we do not compare costs
+across them.
 
-\textbf{CA-1M.} We use handheld RGB video and annotated 3D boxes to measure
-small-object coverage and placement. A seeded split assigned 5 rooms to
-development and 15 to a held-out set with a fixed evaluation order. We set
-prompts and inventory parameters on development rooms and fixed the scoring
-thresholds before held-out evaluation. We compare the baseline, All objects,
-Inventory and Checklist on the first six held-out rooms (857 targets,
-543 under 50\,cm). The first three rooms (513 targets) also serve for the
-two generation policies, reusing the baseline, All objects and Inventory
-runs. All variants use the same reference geometry and Claude Opus~5.5 at
-medium reasoning effort. We run each variant once per room and Checklist
-twice, and score every saved scene, including those that failed agent review.
-Boxer was trained in part on the CA-1M training set~\cite{boxer}.
+\textbf{CA-1M.} A seeded split assigned 5 rooms to development and 15 to a
+held-out set with a fixed evaluation order; prompts and inventory parameters
+were set on development rooms and scoring thresholds fixed before held-out
+evaluation. We compare the baseline, All objects, Inventory and Checklist on
+the first six held-out rooms, the number our run budget allowed (857
+targets, 543 under 50\,cm). The first three (513 targets) also serve for the
+two generation policies. All variants use the same reference geometry and
+Claude Opus~5.5 at medium reasoning effort. We run each variant once per
+room and Checklist twice, and score every saved scene, including those that
+failed agent review. Boxer was trained in part on the CA-1M training
+set~\cite{boxer}, which favors Inventory.
 
 \textbf{AI2-THOR.} On FloorPlan209, we compare the original AHa-3D,
 AHA-driven and AHA-auto by elapsed time, estimated token cost and placement
@@ -80,29 +104,48 @@ under the same simulated model latency.
 
 \input{reconstruction}
 \input{systems-results}
-\input{cost-results}
 
 \section{Discussion}
-The revised inventory already located 194 small targets within the placement
-tolerance, compared with 142 in the first Checklist reconstruction. Most
-misplaced objects failed on center distance alone. One way to reduce this
-error is to initialize each object at its inventory box and adjust its
-position only when the camera views support a correction.
+\textbf{Why the agent loses located objects.} The largest single gain came
+from one instruction (6 to 71), and no located target was lost to a skipped
+entry; the weak step comes after detection. Of the 92 located targets
+Checklist lost, 57 were built but ended out of tolerance, plausibly because
+the agent re-fits positions to supports and renders, and 35 were merged into
+neighbouring instances. The agent's moves are not all wrong: undoing them
+recovers 54 placements and gives up 31 (Appendix~\ref{app:small}). Initializing
+each instance at its entry and moving it only when the camera views
+contradict it targets the first mechanism; the second needs a stricter test
+for duplicates.
 
-All three variants improved on the baseline in every CA-1M room, but two of
-the six rooms accounted for most of Checklist's lead over Inventory. Checklist
-also changed the detections and the instructions together, so their individual
-contributions remain uncertain. Box matching measures location and size.
-It leaves category and shape untested, and some real objects lack annotations.
+\textbf{Waiting is a harness cost.} On FloorPlan209, the Python scheduler
+removed the supervisor's waiting calls, but one failed review blocked eight
+dependent tasks, so its lower cost also reflects less completed work. Its
+remaining cost is mostly uncached worker input (\$7.43 of \$10.78), which
+smaller task-scoped requests could reduce.
 
-On FloorPlan209, the Python scheduler avoided repeated model calls to check
-worker progress, but one failed review blocked eight dependent tasks. Its
-lower token cost therefore reflects a run that also completed less work.
-Only the four-object Blender experiment held the workload fixed when measuring
-the effect of parallel execution.
+\section{Limitations}
+The small-object study covers six of 15 held-out rooms, with one run per
+variant and two for Checklist, and only the gains over the baseline are
+significant. Checklist changes the detections and the instructions together;
+we ran neither Inventory's instruction with the revised inventory nor the
+checklist with Boxer's boxes. Matching ignores category and shape, its 10\,cm
+floor is lenient for objects under 20\,cm, unmatched instances carry no
+penalty, and CA-1M leaves some real objects unannotated. The efficiency study
+has one room and one run per controller, the long-wait run reused a plan, the
+scheduler run completed fewer tasks, and token prices are nominal. The
+studies use different models, and no system combines the checklist with the
+scheduler, so we do not claim that fidelity and cost improve together. The
+physics test (Appendix~\ref{sec:physics-plan}) is a pilot without ground truth.
 
 \section{Conclusion}
-In this paper, we demonstrated that agent harness design can substantially improve both reconstruction fidelity and system efficiency in agentic 3D scene authoring. Taking AHa-3D as our baseline, we introduced a multi-scale visual inventory and an explicit accounting checklist that guides the agent to systematically identify fine-grained objects down to 20\,cm, increasing correct small-object placements more than twentyfold across six held-out rooms in CA-1M. Concurrently, by decoupling dependency planning from construction and delegating routine status checks to a programmatic Python scheduler, our system reduces Blender build time by 41\% and cuts inference token costs by 72\% while placing more objects than the baseline. These results show that structured task guidance and coordinated execution are key levers for making agentic 3D scene authoring more accurate and cost-effective.
+Harness design decided both what the agent built and what it cost. On six
+held-out CA-1M rooms, an all-objects instruction, a detector inventory and a
+revised inventory with a checklist raised correct placements under 50\,cm
+from 6 to 71, 101 and 142, yet the inventory still locates more small objects
+than the agent places. On one AI2-THOR room, a supervising agent spent most of
+its tokens waiting, and a Python scheduler cut estimated token cost by 60\%
+while completing less work. How a harness waits matters as much as how it
+builds.
 \label{main-text-end}
 \clearpage
 \bibliographystyle{plain}
@@ -110,7 +153,18 @@ In this paper, we demonstrated that agent harness design can substantially impro
 \clearpage
 \appendix
 \input{appendix-small-objects}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/experimental-settings.pdf}
+\caption{Input and reconstruction in each setting. CA-1M shows the All
+objects variant on a held-out living room. AI2-THOR shows original AHa-3D
+on the room used to compare controllers.}
+\label{fig:settings}
+\end{figure}
 \clearpage
 \input{completion}
 \input{physics-results}
+\clearpage
+\input{appendix-token-accounting}
 \end{document}

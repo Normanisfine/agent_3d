@@ -14,20 +14,23 @@ and unrelated objects, and review the candidate in the context of the room.
 \includegraphics[width=0.78\linewidth]{figures/parallelism.pdf}
 \caption{Planning, construction and repair in the original AHa-3D and the
 two controllers. Both controllers use the same checks before merging a
-worker's edits. The assembled room then goes to final review.}
+worker's edits, and the assembled room then goes to final review. AHA-auto
+replaces the model supervisor's dispatch and waiting with a Python scheduler.}
 \label{fig:blueprint}
 \end{figure}
 
-\textbf{AHA-driven.} The planning agent stays on as supervisor. It selects
+\textbf{AHA-driven} asks whether a model supervisor can run parallel
+workers. The planning agent stays on as supervisor. It selects
 source views, assigns tasks to workers and uses local reviews and the room
 history to accept edits or request repairs within a per-task attempt limit.
 Each progress check can send the
-room history through the model again. We compare a short-wait policy
-(typically one second at launch and 15--20 seconds between checks) with
-a long-wait policy (requests of up to 30 seconds at launch and 60 seconds
-thereafter).
+room history through the model again. We compare a short-wait policy, AHA-driven-short
+(typically one second at launch and 15--20 seconds between checks), with
+a long-wait policy, AHA-driven-long (requests of up to 30 seconds at launch
+and 60 seconds thereafter).
 
-\textbf{AHA-auto.} The planning agent hands its dependency graph to a Python
+\textbf{AHA-auto} asks what changes when the model leaves the waiting loop.
+The planning agent hands its dependency graph to a Python
 scheduler. The scheduler dispatches ready tasks, waits for workers and
 enforces retry limits. It refers critical tasks and failed repairs to a
 supervisor. When a task exhausts its attempts, the scheduler blocks its
@@ -35,4 +38,5 @@ dependents and continues with independent work.
 
 We report elapsed time and estimated token cost for each controller run
 (Table~\ref{tab:auto-floorplan209}). We price recorded cached input,
-uncached input and output tokens separately and exclude host and GPU costs.
+uncached input and output tokens separately, at nominal rates of \$1, \$10
+and \$50 per million, and exclude host and GPU costs.
