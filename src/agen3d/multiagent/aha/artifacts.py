@@ -22,7 +22,7 @@ def record_candidate(folder, scene, parent, task):
 
 
 def export_output(runtime):
-    """Prefer a verified extension of current; never splice unreviewed branches."""
+    """Export the committed scene; retain rejected candidates only as diagnostics."""
     current = Path(runtime.current) if runtime.current else None
     if current is None or not current.is_file():
         receipt = {'status': 'unavailable', 'scene': None, 'delivery_accepted': False,
@@ -33,7 +33,7 @@ def export_output(runtime):
         raise ValueError('Canonical scene changed before diagnostic export')
     eligible = []
     excluded = []
-    # Only serial candidates and explicitly merged branches can replace current.
+    # List intact serial/merged candidates as diagnostics only; never select them.
     for marker in (runtime.output / 'candidates').glob('*/artifact.json'):
         try:
             row = json.loads(marker.read_text())
@@ -48,9 +48,10 @@ def export_output(runtime):
             eligible.append(row)
         except (OSError, ValueError, KeyError) as exc:
             excluded.append({'artifact': str(marker), 'error': str(exc)})
-    chosen = max(eligible, key=lambda row: row['verified_at_ns']) if eligible else None
-    source = Path(chosen['scene']) if chosen else current
-    revision = chosen['revision'] if chosen else runtime.revision
+    # Technical validation alone is not a visual pass or a commit. In particular,
+    # a late failed repair must never silently become the delivered scene.
+    source = current
+    revision = runtime.revision
     target = runtime.output / 'final_scene.blend'
     temporary = runtime.output / '.final_scene.blend.tmp'
     shutil.copy2(source, temporary)
@@ -65,13 +66,16 @@ def export_output(runtime):
                 or candidate.get('review_revision') != file_revision(review_path)):
             review = None
     receipt = {
-        'status': 'candidate_exported', 'scene': str(target), 'revision': revision,
+        'status': 'canonical_exported', 'scene': str(target), 'revision': revision,
         'source_scene': str(source), 'canonical_scene': str(current),
         'canonical_revision': runtime.revision,
-        'selection': 'latest_verified_extension' if chosen else 'canonical_fallback',
-        'task_id': chosen['task_id'] if chosen else None,
+        'selection': 'canonical',
+        'retained_with_defects': {k: v for k, v in getattr(runtime, 'results', {}).items()
+                                  if v.get('retained_after_failure')},
+        'task_id': None,
         'local_review': review, 'delivery_accepted': False,
         'excluded_candidates': excluded,
+        'diagnostic_candidates': eligible,
     }
     save(runtime.output / 'output.json', receipt)
     return receipt

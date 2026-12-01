@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .contracts import ModelSpec
 from .process import run_process
+from .local_codex import CodexTransportError
 
 
 class ProviderHTTPError(RuntimeError):
@@ -144,6 +145,13 @@ class Provider:
 
     def cli(self, spec, system, packet, images, workdir):
         prompt = system + "\nTASK PACKET\n" + json.dumps(packet)
+        if spec.backend == 'codex' and os.environ.get('AGEN3D_CODEX_QUEUE'):
+            from .local_codex import complete
+            result = complete(prompt, images, model=spec.model, effort=spec.reasoning_effort,
+                              timeout=spec.timeout_s)
+            events = [json.loads(line) for line in result['stdout'].splitlines() if line.strip()]
+            return Reply(result['text'], None, {'cli': 'codex', 'transport': 'local_host_queue',
+                'turns': [e.get('usage', {}) for e in events if e.get('type') == 'turn.completed']})
         # Fresh subprocess/context on every call. Only scheduler executes protocol tool calls.
         with tempfile.TemporaryDirectory(prefix="cli-", dir=workdir) as folder:
             cwd = Path(folder)
@@ -166,7 +174,9 @@ class Provider:
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                      timeout=spec.timeout_s)
                 if result.returncode or not output.exists():
-                    raise RuntimeError(f"Codex failed (exit {result.returncode}); check CLI login/runtime")
+                    diagnostic = Path(workdir) / (cwd.name + '-transport.log')
+                    diagnostic.write_text(result.stderr or '')
+                    raise CodexTransportError(f"Codex failed (exit {result.returncode}); see {diagnostic}")
                 usage = []
                 for line in result.stdout.splitlines():
                     try:

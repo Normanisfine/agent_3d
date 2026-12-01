@@ -63,7 +63,8 @@ def job(monkeypatch, tmp_path, verdicts):
 @pytest.mark.parametrize('verdicts,status,takeovers', [
     (['accepted'],'layout_validated',0),
     (['rejected','accepted'],'layout_validated',1),
-    (['rejected','rejected'],'needs_repair',1),
+    (['rejected','rejected','rejected','rejected'],'needs_repair',3),
+    (['rejected','rejected','rejected','accepted'],'layout_validated',3),
 ])
 def test_complete_scheduler_and_final_takeover(monkeypatch,tmp_path,verdicts,status,takeovers):
     r = job(monkeypatch,tmp_path,verdicts)
@@ -71,7 +72,7 @@ def test_complete_scheduler_and_final_takeover(monkeypatch,tmp_path,verdicts,sta
     assert result['status'] == status, result
     assert result['takeovers'] == takeovers
     assert result['delivery_accepted'] is False
-    assert result['output']['status'] == 'candidate_exported'
+    assert result['output']['status'] == 'canonical_exported'
     assert result['output']['delivery_accepted'] is False
     assert (r.output / 'final_scene.blend').read_bytes() == r.current.read_bytes()
     assert all(row['state'] != 'reserved' for row in result['cost']['charges'])
@@ -79,6 +80,26 @@ def test_complete_scheduler_and_final_takeover(monkeypatch,tmp_path,verdicts,sta
     assert handoff['layout_status'] == status and not handoff['delivery_accepted']
     if takeovers:
         assert 'final_repair' in json.loads((r.output/'tasks.json').read_text())
+
+
+@pytest.mark.parametrize('limit,expected_calls,expected_status', [
+    (5, 5, 'blocked_construction'), (None, 12, 'layout_validated'),
+])
+def test_attempt_ceiling_can_be_disabled(monkeypatch, tmp_path, limit, expected_calls, expected_status):
+    r = job(monkeypatch, tmp_path, ['accepted'])
+    r.c.max_task_attempts = limit
+    original = r.critic
+    calls = []
+    def critic(*args, **kwargs):
+        result = original(*args, **kwargs)
+        calls.append(result)
+        if len(calls) < 12:
+            return result.model_copy(update={'verdict': 'repair', 'defects': ['Adjust extent']})
+        return result
+    r.critic = critic
+    result = r.run()
+    assert result['status'] == expected_status
+    assert len(calls) == expected_calls
 
 
 def test_final_bridge_failure_still_settles_cost_and_saves_failure(monkeypatch,tmp_path):
@@ -145,7 +166,7 @@ def test_exempt_unknown_calls_preserve_usage_even_after_budget_exhaustion(tmp_pa
     assert Ledger(ledger.path, .03).summary()['budget_exempt_calls'] == 1
 
 
-def test_blocked_construction_still_exports_verified_candidate(monkeypatch, tmp_path):
+def test_blocked_construction_exports_committed_canonical(monkeypatch, tmp_path):
     from agen3d.multiagent.aha.artifacts import record_candidate
     from agen3d.multiagent.aha.contracts import Review
     from agen3d.multiagent.aha.runtime import file_revision
@@ -165,6 +186,6 @@ def test_blocked_construction_still_exports_verified_candidate(monkeypatch, tmp_
     result = r.run()
     assert result['status'] == 'blocked_construction'
     assert r.current.read_bytes() == b'seed'
-    assert (r.output / 'final_scene.blend').read_bytes() == b'floor'
-    assert result['output']['local_review']['defects'] == ['Wrong height']
+    assert (r.output / 'final_scene.blend').read_bytes() == b'seed'
+    assert result['output']['local_review'] is None
     assert result['output']['delivery_accepted'] is False

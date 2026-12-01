@@ -12,7 +12,7 @@ from pathlib import Path
 HD_DIR = Path(sys.argv[1]).resolve()  # chdir 之前先转成绝对路径
 OUT = str(Path(sys.argv[2]).resolve())
 LABELS = sys.argv[3]
-BOXER = Path(__file__).resolve().parents[2] / "third_party" / "boxer"
+BOXER = Path(os.environ.get("BOXER_REPO", Path(__file__).resolve().parents[2] / "third_party" / "boxer")).resolve()
 sys.path.insert(0, str(BOXER))
 os.chdir(BOXER)
 
@@ -35,8 +35,8 @@ class HDLoader(BaseLoader):
         self.length, self.index = len(self.frames), 0
         self.camera, self.device_name, self.resize = "rgb", "ipad", resize
         self.num_samples = num_samples
-        # 10 fps 合成视频：帧号 × 0.1 s
-        self.timestamp_ns = torch.tensor([int(f["source_frame"]) * 100_000_000 for f in self.frames])
+        fps = cams.get("fps", 10)  # Historical synthetic clips were recorded at 10 fps.
+        self.timestamp_ns = torch.tensor([round(int(f["source_frame"]) * 1e9 / fps) for f in self.frames])
         self._init_prefetch()
 
     def load(self, idx):

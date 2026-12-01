@@ -24,23 +24,24 @@ def candidate(r, name='first', parent=None):
     return scene
 
 
-def test_rejected_candidate_exported_without_commit(tmp_path):
+def test_rejected_candidate_never_replaces_committed_export(tmp_path):
     r = runtime(tmp_path)
     scene = candidate(r)
     save(scene.parent / 'local-review.json', {'candidate_revision': file_revision(scene),
          'verdict': 'repair', 'defects': ['Window too tall']})
     result = export_output(r)
-    assert result['local_review']['verdict'] == 'repair'
+    assert result['local_review'] is None
+    assert result['diagnostic_candidates'][0]['scene'] == str(scene)
     assert result['delivery_accepted'] is False
-    assert (tmp_path / 'final_scene.blend').read_bytes() == b'first'
+    assert (tmp_path / 'final_scene.blend').read_bytes() == b'canonical'
     assert r.current.read_bytes() == b'canonical'
 
 
-def test_no_visual_receipt_still_exports_verified_geometry(tmp_path):
+def test_no_visual_receipt_exports_only_canonical(tmp_path):
     r = runtime(tmp_path)
     candidate(r)
     result = export_output(r)
-    assert result['selection'] == 'latest_verified_extension'
+    assert result['selection'] == 'canonical'
     assert result['local_review'] is None
 
 
@@ -50,7 +51,7 @@ def test_stale_or_tampered_candidates_do_not_replace_canonical(tmp_path):
     scene = candidate(r, 'tampered')
     scene.write_bytes(b'changed')
     result = export_output(r)
-    assert result['selection'] == 'canonical_fallback'
+    assert result['selection'] == 'canonical'
     assert len(result['excluded_candidates']) == 1
     assert (tmp_path / 'final_scene.blend').read_bytes() == b'canonical'
 
@@ -63,7 +64,7 @@ def test_failed_build_and_unmerged_branch_not_selected(tmp_path):
     branch = tmp_path / 'parallel' / 'wave-0001' / 'desk' / 'candidate'
     branch.mkdir(parents=True)
     (branch / 'scene.blend').write_bytes(b'branch')
-    assert export_output(r)['selection'] == 'canonical_fallback'
+    assert export_output(r)['selection'] == 'canonical'
 
 
 def test_preparation_failure_and_changed_current_reported(tmp_path):

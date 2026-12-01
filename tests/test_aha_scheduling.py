@@ -26,7 +26,7 @@ def test_dependencies_parallel_frontier_and_read_write_conflicts():
     assert [t.task_id for t in ready_tasks(planned, results, 4)] == ['table', 'lamp']
     assert 'table' in planned.tasks[3].depends_on
     assert {'table','props'} <= set(planned.tasks[4].depends_on)
-    assert set(planned.tasks[-1].depends_on) == {t.task_id for t in planned.tasks[:-1]}
+    assert set(planned.tasks[-1].order_after) == {t.task_id for t in planned.tasks[:-1]}
     assert added
 
 
@@ -85,7 +85,7 @@ def test_object_reviews_overlap_and_keep_every_image(tmp_path):
     assert review.observations == ['a','b']
 
 
-def test_schedule_builds_same_snapshot_commits_serially_and_blocks_dependents(tmp_path):
+def test_schedule_builds_same_snapshot_commits_serially_and_attempts_dependents(tmp_path):
     r = Runtime.__new__(Runtime)
     r.output, r.current, r.revision = tmp_path, 'seed', 'rev'
     r.results = {}
@@ -103,12 +103,18 @@ def test_schedule_builds_same_snapshot_commits_serially_and_blocks_dependents(tm
         r.current = task.task_id
         return {'status':'candidate_committed'}
     r.build_branch, r.merge_branch = build, merge
-    r.work = lambda t: {'status':'blocked_construction'}
+    attempted = []
+    def work(t):
+        attempted.append(t.task_id)
+        return {'status': 'blocked_construction' if t.task_id == 'c' else 'candidate_committed'}
+    r.work = work
     plan = Plan(summary='fixture',tasks=[task('a'),task('b'),task('c',['a','b']),task('d',['c'])])
     r.schedule(plan)
     assert set(built) == {'a','b'}
-    assert merged == [('a','seed'),('b','a')]
-    assert r.results['d']['status'] == 'blocked_dependency'
+    assert {name for name, _ in merged} == {'a', 'b'}
+    assert merged[0][1] == 'seed' and merged[1][1] == merged[0][0]
+    assert attempted == ['c', 'd']
+    assert r.results['d']['status'] == 'candidate_committed'
     assert json.loads((tmp_path/'dependency-plan.json').read_text())['build_limit'] == 2
 
 
@@ -130,7 +136,7 @@ def test_failed_merge_uses_serial_repair_without_committing_branch(tmp_path):
         return {'status':'blocked_construction'}
     r.work = repair
     r.schedule(Plan(summary='fixture',tasks=[task('a'),task('b')]))
-    assert repaired == ['a','b']
+    assert set(repaired) == {'a','b'}
     assert r.current == 'seed'
 
 
@@ -188,3 +194,22 @@ def test_proposal_schema_requires_code_and_length_is_charged(tmp_path):
     assert r.ledger.summary()['accounted_usd']==.02
     assert len(list((r.output/'calls').glob('*.json')))==1
     r._job_lock.close()
+
+
+@pytest.mark.parametrize('status', ['running', 'needs_repair', 'blocked_dependency', None])
+def test_unfinished_dependency_never_releases_child(status):
+    p = Plan(summary='test', tasks=[task('parent'), task('child', ['parent'])])
+    assert not ready_tasks(p, {'parent': {'status': status}}, 4)
+
+
+def test_failed_parent_releases_child_but_barrier_is_not_support():
+    p, _ = dependency_plan(Plan(summary='test', tasks=[
+        task('parent'), task('child', ['parent']), task('light', parallel=False)]))
+    results = {'parent': {'status': 'blocked_construction', 'reason': 'failed'}}
+    assert [t.task_id for t in ready_tasks(p, results, 4)] == ['child']
+    results['child'] = {'status': 'blocked_construction'}
+    assert [t.task_id for t in ready_tasks(p, results, 4)] == ['light']
+    assert p.tasks[-1].depends_on == []
+    assert p.tasks[-1].order_after == ['parent', 'child']
+    again, added = dependency_plan(p)
+    assert again == p and not added

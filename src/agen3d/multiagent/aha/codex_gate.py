@@ -41,9 +41,18 @@ def main():
               'no unreviewed_areas, and only nonblocking uncertainties. Otherwise reject. '
               'Keep factual caveats; never erase a blocker to satisfy the schema. Request: '
               + json.dumps(request, sort_keys=True))
-    result = subprocess.run(cmd + args[1:], input=prompt, text=True, check=False)
-    if result.returncode:
-        raise SystemExit(result.returncode)
+    with (audit / 'events.jsonl').open('x') as events:
+        if os.environ.get('AGEN3D_CODEX_QUEUE'):
+            from agen3d.multiagent.local_codex import complete
+            images = [args[i+1] for i, arg in enumerate(args) if arg == '--image']
+            result = complete(prompt, images, schema=schema(request))
+            events.write(result['stdout'])
+            raw_path.write_text(result['text'])
+        else:
+            result = subprocess.run(cmd + ['--json', *args[1:]], input=prompt, text=True,
+                                    stdout=events, check=False)
+            if result.returncode:
+                raise SystemExit(result.returncode)
     raw = json.loads(raw_path.read_text())
     final = normalize(raw, request)
     (audit / 'normalized-review.json').write_text(json.dumps(final, indent=2))

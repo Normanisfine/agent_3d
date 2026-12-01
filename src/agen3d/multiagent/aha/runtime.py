@@ -1,7 +1,8 @@
 """AHA-backed construction queue with local critique and explicit strong takeover."""
 import copy
+from itertools import count
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import shutil
@@ -15,8 +16,9 @@ from pydantic import ValidationError
 from ..resources import Checkpoints
 from ..process import run_process
 from ..providers import Provider
+from ..local_codex import CodexTransportError
 from ..store import BudgetExceeded, Ledger, save
-from .contracts import Plan, Proposal, Review, ReferenceReview, Work, layout
+from .contracts import Plan, Proposal, Review, ReferenceReview, Work, layout, initial_plan_schema
 from .artifacts import file_revision
 from .isolation import execute
 from .reviews import bind as bind_review
@@ -34,6 +36,16 @@ def validate_scope(proposal, task, revision):
         raise ValueError('Stale candidate parent revision')
     if set(proposal.object_ids) != set(task.object_ids):
         raise ValueError('Candidate scope differs from assigned object IDs')
+    if not set(proposal.omitted_objects) <= set(task.optional_object_ids):
+        raise ValueError('Only explicitly optional task objects may be omitted')
+
+
+def review_scope(task, proposal):
+    """Review constructed objects; omissions remain explicit in the receipt."""
+    return task.model_copy(update={
+        'object_ids': [oid for oid in task.object_ids if oid not in proposal.omitted_objects],
+        'optional_object_ids': [],
+    })
 
 
 def resume_state(output, config):
@@ -293,6 +305,7 @@ class Runtime:
         result = request.with_suffix('.result.json')
         save(request, {'action': action, 'aha_repo': self.c.aha_repo,
             'blender': self.c.blender, 'spec': layout(self.c, scene),
+            'target_object_ids': getattr(self, '_evidence_targets', None),
             'evidence_dir': str(folder), 'result': str(result), 'judge': self.c.judge.model_dump()})
         # Review is a model charge; do not charge local rendering time twice.
         from contextlib import nullcontext
@@ -380,11 +393,50 @@ class Runtime:
         record_candidate(folder, candidate, proposal.parent_revision, task)
         if not prepare_evidence:
             return candidate, validation
-        review_request = self.bridge('prepare', candidate, folder / 'evidence')
-        review_request['candidate_objects'] = validation['objects']
+        review_request = self.prepare_task_evidence(task, candidate, folder / 'evidence')
+        self.complete_review_evidence(candidate, folder, validation, review_request)
         return candidate, review_request
 
+    def prepare_task_evidence(self, task, candidate, folder):
+        previous = getattr(self, '_evidence_targets', None)
+        self._evidence_targets = task.object_ids if self.c.targeted_evidence else None
+        try:
+            return self.bridge('prepare', candidate, folder)
+        finally:
+            self._evidence_targets = previous
+
+    def complete_review_evidence(self, candidate, folder, validation, request):
+        """Lights need shaded renders: workbench contours cannot assess illumination."""
+        request['candidate_objects'] = validation['objects']
+        lights = [key for key, row in validation['objects'].items()
+                  if row.get('evidence_kind') == 'appearance']
+        if not lights:
+            return
+        appearance = folder / 'appearance'
+        appearance.mkdir()
+        shutil.copy2(candidate, appearance / 'input.blend')
+        views = {}
+        for name, source in self.c.source_images.items():
+            if name.startswith('source_'):
+                with Image.open(source) as image:
+                    views[name] = list(image.size)
+        if not views:
+            raise ValueError('Lighting review requires registered source cameras/images')
+        save(appearance / 'request.json', {'views': views})
+        with self.compute('lighting_evidence', self.c.timeout_s):
+            execute(self.c, appearance, HERE / 'appearance_worker.py', appearance / 'request.json')
+        keys = []
+        for name in views:
+            for suffix, path in [('source', self.c.source_images[name]),
+                                 ('appearance', str(appearance / (name + '_appearance.png')))]:
+                key = name + ':' + suffix
+                request['images'][key] = path
+                keys.append(key)
+        for identity in lights:
+            request['object_views'][identity] = keys
+
     def critic(self, task, request, strong=False):
+        started = time.monotonic()
         images = {key: request['images'][key] for oid in task.object_ids
                   for key in request['object_views'].get(oid, [])}
         if not images:
@@ -401,15 +453,25 @@ class Runtime:
             review = self.call('strong_critic' if strong else 'local_critic', Review,
                 {'candidate_revision': request['candidate_revision'], 'object_id': oid,
                  'candidate_object': request.get('candidate_objects', {}).get(oid),
+                 'sibling_objects': {other: request.get('candidate_objects', {}).get(other)
+                                     for other in task.object_ids if other != oid},
+                 'scope_rule': ('The full task instruction describes an assembly. Judge only object_id. '
+                                'Sibling IDs own their own geometry: never demand a sibling inside this '
+                                'object contour. In particular fireplace_insert does not own fireplace_hearth. '
+                                'Sibling metadata establishes existence, not visual correctness.'),
                  'task_instruction': task.instruction,
-                 'image_legend': 'These are AHA object-focus overlays, not candidate RGB renders. '
+                 'image_legend': ('Lighting evidence: :appearance images are actual Cycles renders '
+                     'with authored lights/materials in preserved source cameras; :source images are source RGB. '
+                     'Assess illumination using the paired images and supplied light parameters. '
+                     if request.get('candidate_objects', {}).get(oid, {}).get('evidence_kind') == 'appearance' else
+                     'These are AHA object-focus overlays, not candidate RGB renders. '
                      'The colored highlighted contour is the assigned candidate object. '
                      'Source-view backgrounds are actual source RGB; top/front/side backgrounds are '
                      'the approximate reconstructed reference mesh. Holes, streaks or missing surfaces '
                      'in those backgrounds are not evidence of holes in the candidate. '
                      'Use the highlighted contour and supplied object metadata to assess the assigned '
                      'object only. Do not demand unrelated, unassigned objects. If a feature cannot be '
-                     'assessed from contours, state that limitation rather than inventing a defect.',
+                     'assessed from contours, state that limitation rather than inventing a defect.'),
                  'instruction': 'Compare source and candidate geometry, dimensions, orientation, '
                  'support and neighbors. A missing part or incorrect silhouette is a defect.'},
                 supplied, strong=strong)
@@ -419,14 +481,30 @@ class Runtime:
             return review
 
         count = getattr(self, "capacity", {}).get("selected", {}).get("model_calls", 1)
-        with ThreadPoolExecutor(max_workers=min(count, len(task.object_ids))) as pool:
-            reviews = list(pool.map(review_object, task.object_ids))
+        batching = getattr(getattr(self, 'c', None), 'critic_batching', False)
+        batch_size = self.c.critic_batch_size if batching else 1
+        if batching:
+            from .critic_batch import review_batch
+            groups = [task.object_ids[i:i+batch_size] for i in range(0, len(task.object_ids), batch_size)]
+            with ThreadPoolExecutor(max_workers=min(count, len(groups))) as pool:
+                batches = list(pool.map(lambda ids: review_batch(self, task, request, ids, strong), groups))
+            by_object = {oid: review for batch in batches for oid, review in batch.items()}
+        else:
+            with ThreadPoolExecutor(max_workers=min(count, len(task.object_ids))) as pool:
+                by_object = dict(zip(task.object_ids, pool.map(review_object, task.object_ids)))
+        reviews = [by_object[oid] for oid in task.object_ids]
         for review in reviews:
             observations.extend(review.observations)
             defects.extend(review.defects)
             reviewed.extend(review.reviewed_images)
             if review.severity == 'critical':
                 severity = 'critical'
+        if hasattr(self, 'ledger'):
+            self.ledger.event('critic_completed', {'task': task.task_id,
+                'objects': task.object_ids, 'elapsed_seconds': time.monotonic() - started,
+                'batch_size': batch_size,
+                'object_reviews': {oid: review.model_dump() for oid, review in by_object.items()},
+                'verdict': 'repair' if defects else 'pass'})
         return Review(candidate_revision=request['candidate_revision'],
                       verdict='repair' if defects else 'pass', severity=severity,
                       observations=observations, defects=defects, reviewed_images=reviewed)
@@ -436,7 +514,14 @@ class Runtime:
         # repeated observations about every passing object from earlier attempts.
         if isinstance(feedback, dict):
             feedback = {k: v for k, v in feedback.items() if k not in {'observations', 'reviewed_images'}}
+        previous = self.previous_attempt(task)
+        if feedback is None and previous:
+            feedback = previous.get('feedback')
         return {'task': task.model_dump(), 'parent_revision': self.revision,
+            'previous_attempt': previous,
+            'repair_strategy': 'Preserve working parts of the previous program and correct the stated defects. '
+                'The previous candidate is diagnostic, not committed. Execute a complete replacement program '
+                'for assigned IDs against the CURRENT parent; never load the old scene or overwrite other IDs.',
             'instruction': 'Construct or repair assigned semantic roots. Use roomkit helpers and bpy. '
             'Code has globals bpy, roomkit, tag_root, remove_object(id), object_ids. '
             'Use these provided globals directly; do not import roomkit or load source image IDs as Blender datablocks. '
@@ -454,6 +539,14 @@ class Runtime:
             'hunyuan_available': self.c.hunyuan is not None and bool(self.c.masks),
             'generation_mask_ids': list(self.c.masks),
             'prior_tasks': {key: {'status': value['status']} for key, value in self.results.items()},
+            'failed_dependencies': {key: self.results[key] for key in task.depends_on
+                if key in self.results and self.results[key]['status'] != 'candidate_committed'},
+            'dependency_recovery': 'A failed prerequisite does not imply its geometry exists. '
+                'Inspect current_inventory and source/reference geometry. Adapt placement to an existing '
+                'floor or support when valid. Do not create or edit a failed parent outside assigned '
+                'object_ids: shared support replacement must be assigned once by the supervisor. '
+                'If no valid supported reconstruction is possible within scope, abstain with the '
+                'missing support and required repair. Never place unsupported floating details.',
             'current_inventory': {'objects': self.inventory.get('objects', {})},
             'reference_geometry': self.reference,
             'helper_api': 'roomkit.box(name, location, dimensions, material=None, target=None, edge=.008, '
@@ -471,16 +564,52 @@ class Runtime:
                 '    child = roomkit.box(name, center, size)  # no semantic_class or instance_id\n'
                 '    child.parent = root  # root is at the origin, so coordinates stay unchanged\n'
                 'tag_root(root, "architecture/door", instance_id=object_ids[0])\n'
-                'Define parts with your actual geometry. Exactly one root per assigned ID.'}
+                'Define parts with your actual geometry. Exactly one root per assigned ID. '
+                'Standalone LIGHT roots are supported and reviewed with real shaded source-camera renders. '
+                'For world lighting use one lighting/environment Empty root with world_datablock set to '
+                'the active world name. Other Empty-only roots are invalid. Do not represent omitted '
+                'objects with empty placeholders. For partial abstention, keep the full assigned object_ids, '
+                'put only IDs listed in task.optional_object_ids in omitted_objects with source-based reasons, '
+                'and construct the rest. Omitted IDs must be absent, not deleted existing objects. '
+                'Use route=abstain if the entire task is unsupported.'}
 
-    def work(self, task, feedback=None, force_strong=False, start_attempt=0):
+    def previous_attempt(self, task):
+        path = self.output / 'repair-history' / (task.task_id + '.json')
+        if not path.exists():
+            return None
+        record = json.loads(path.read_text())
+        if record['object_ids'] != task.object_ids:
+            return None
+        scene = Path(record['scene'])
+        if not scene.is_file() or file_revision(scene) != record['scene_revision']:
+            return None
+        return record
+
+    def remember_attempt(self, task, proposal, scene, feedback):
+        save(self.output / 'repair-history' / (task.task_id + '.json'), {
+            'object_ids': task.object_ids, 'code': proposal.code,
+            'scene': str(scene), 'scene_revision': file_revision(scene),
+            'feedback': {k: v for k, v in feedback.items()
+                         if k not in {'observations', 'reviewed_images'}}})
+
+    def finish_failed_task(self, task, reason):
+        from .retention import retain_candidate
+        retained = retain_candidate(self, task, reason)
+        return retained or {'status': 'blocked_construction', 'reason': reason,
+                            'quality_status': 'no_usable_candidate'}
+
+    def work(self, task, feedback=None, force_strong=False, start_attempt=0, attempt_budget=None):
         strong = force_strong or task.severity == 'critical'
         takeover_counted = False
-        for attempt in range(start_attempt, 3):
+        attempts = (count(start_attempt) if self.c.max_task_attempts is None
+                    else range(start_attempt, self.c.max_task_attempts))
+        for attempt in attempts:
+            if attempt_budget is not None and attempt >= start_attempt + attempt_budget:
+                return {'status': 'repair_pending', 'feedback': feedback, 'force_strong': strong}
             # Planned supervisor work is not a takeover from a failed worker.
             if strong and (force_strong or task.severity != 'critical') and not takeover_counted:
                 if self.takeovers >= self.c.max_takeovers:
-                    return {'status': 'blocked_construction', 'reason': 'Strong takeover limit'}
+                    return self.finish_failed_task(task, 'Strong takeover limit')
                 self.takeovers += 1
                 takeover_counted = True
                 self.ledger.event('takeover', {'task': task.task_id, 'feedback': feedback,
@@ -491,7 +620,7 @@ class Runtime:
                                      packet, self.c.source_images, strong=strong)
                 folder = self.output / 'candidates' / f'{task.task_id}-{self.sequence:04d}-{attempt}'
                 candidate, request = self.construct(task, proposal, folder)
-                review = self.critic(task, request, strong=strong)
+                review = self.critic(review_scope(task, proposal), request, strong=strong)
                 save(folder / 'local-review.json', review.model_dump())
                 if review.verdict == 'pass':
                     # Serial commit after rechecking the immutable parent.
@@ -501,21 +630,24 @@ class Runtime:
                     revision = file_revision(candidate)
                     receipt = {'status': 'candidate_committed', 'scene': str(candidate),
                                'revision': revision, 'evidence': str(folder / 'evidence'),
-                               'strong_takeover': strong, 'final_accepted': False}
+                               'strong_takeover': strong, 'final_accepted': False,
+                               'omitted_objects': proposal.omitted_objects}
                     save(self.output / 'latest_candidate.json', receipt)
                     self.current, self.revision, self.inventory = candidate, revision, inventory
                     return receipt
                 feedback = review.model_dump()
+                self.remember_attempt(task, proposal, candidate, feedback)
                 strong = strong or review.severity == 'critical' or attempt >= 1
-            except BudgetExceeded:
+            except (BudgetExceeded, CodexTransportError):
                 raise
             except Exception as exc:
                 feedback = {'error': f'{type(exc).__name__}: {exc}'}
                 self.ledger.event('construction_failed', {'task': task.task_id, **feedback})
                 strong = strong or attempt >= 1
-        return {'status': 'blocked_construction', 'reason': feedback}
+        return self.finish_failed_task(task, feedback)
 
     def build_branch(self, task, wave, parent, revision):
+        started = time.monotonic()
         branch = copy.copy(self)
         branch.current, branch.revision = parent, revision
         branch.output = self.output / 'parallel' / f'wave-{wave:04d}' / task.task_id
@@ -523,14 +655,19 @@ class Runtime:
         branch._stage_output = self.output
         branch.evidence = dict(self.evidence)
         branch.results = dict(self.results)
-        strong = task.severity == 'critical'
+        strong = task.severity == 'critical' or getattr(self, '_repair_force_strong', False)
+        # Read prior repair code from the canonical job, not the new branch folder.
+        packet = self.build_packet(task)
+        packet['parent_revision'] = revision
         proposal = branch.call('strong_build' if strong else 'build', Proposal,
-                               branch.build_packet(task), self.c.source_images, strong=strong)
+                               packet, self.c.source_images, strong=strong)
         # GPU generation and mutable global assets stay on the serial route.
         if proposal.route == 'hunyuan':
             raise ValueError('GPU generation requires serial construction')
         folder = branch.output / 'candidate'
         candidate, validation = branch.construct(task, proposal, folder, prepare_evidence=False)
+        self.ledger.event('branch_build_completed', {'task': task.task_id, 'wave': wave,
+                          'elapsed_seconds': time.monotonic() - started})
         return {'scene': candidate, 'scene_revision': file_revision(candidate), 'validation': validation, 'proposal': proposal,
                 'parent': revision, 'strong': strong}
 
@@ -560,33 +697,36 @@ class Runtime:
             raise ValueError('Merged candidate failed validation')
         from .artifacts import record_candidate
         record_candidate(folder, candidate, revision, task)
-        request = self.bridge('prepare', candidate, folder / 'evidence')
-        request['candidate_objects'] = validation['objects']
-        review = self.critic(task, request, strong=branch['strong'])
+        request = self.prepare_task_evidence(task, candidate, folder / 'evidence')
+        self.complete_review_evidence(candidate, folder, validation, request)
+        review = self.critic(review_scope(task, proposal), request, strong=branch['strong'])
         save(folder / 'local-review.json', review.model_dump())
         if review.verdict != 'pass':
-            return self.work(task, feedback=review.model_dump(), force_strong=review.severity == 'critical', start_attempt=1)
+            self.remember_attempt(task, proposal, candidate, review.model_dump())
+            return {'status': 'repair_pending', 'feedback': review.model_dump(),
+                    'force_strong': review.severity == 'critical'}
         if file_revision(self.current) != revision:
             raise ValueError('Canonical scene changed during merge review')
         receipt = {'status': 'candidate_committed', 'scene': str(candidate), 'revision': file_revision(candidate),
                    'evidence': str(folder / 'evidence'), 'strong_takeover': branch['strong'],
-                   'branch_parent_revision': branch['parent'], 'final_accepted': False}
+                   'branch_parent_revision': branch['parent'], 'final_accepted': False,
+                   'omitted_objects': proposal.omitted_objects}
         save(self.output / 'latest_candidate.json', receipt)
         self.current, self.revision, self.inventory = candidate, receipt['revision'], validation
+        self.ledger.event('branch_committed', {'task': task.task_id, 'wave': wave,
+                          'parent_revision': revision, 'revision': self.revision})
         return receipt
 
     def schedule(self, plan):
+        if getattr(getattr(self, 'c', None), 'concurrent_repairs', False):
+            from .repair_scheduler import schedule
+            return schedule(self, plan)
         plan, added = dependency_plan(plan)
         save(self.output / 'dependency-plan.json', {'plan': plan.model_dump(), 'added_edges': added,
              'build_limit': self.capacity['selected']['builds'],
-             'policy': 'Disjoint object branches; serial scoped merge, fresh review and commit.'})
+             'policy': 'Completion-order disjoint branches; serial scoped merge, fresh review and commit; repairs deferred until remaining branches are processed.'})
         wave = 0
         while len(self.results) < len(plan.tasks):
-            for task in plan.tasks:
-                if task.task_id not in self.results and any(
-                        dep in self.results and self.results[dep]['status'] != 'candidate_committed'
-                        for dep in task.depends_on):
-                    self.results[task.task_id] = {'status': 'blocked_dependency'}
             ready = ready_tasks(plan, self.results, self.capacity['selected']['builds'])
             if not ready:
                 save(self.output / 'tasks.json', self.results)
@@ -604,24 +744,44 @@ class Runtime:
                 parent, revision = self.current, self.revision
                 with ThreadPoolExecutor(max_workers=len(ready)) as pool:
                     futures = {}
+                    repairs = []
                     for task in ready:
                         snapshot = copy.copy(self)
                         snapshot.results = dict(self.results)
-                        futures[task.task_id] = pool.submit(snapshot.build_branch, task, wave, parent, revision)
-                    # Consume in plan order for deterministic commits; branches only read the snapshot.
-                    for task in ready:
+                        futures[pool.submit(snapshot.build_branch, task, wave, parent, revision)] = task
+                    # Dependency/read-write planning makes this frontier disjoint.
+                    # Keep one canonical writer; review the actual rebased scene.
+                    for future in as_completed(futures):
+                        task = futures[future]
+                        started = time.monotonic()
+                        self.ledger.event('branch_ready', {'task': task.task_id, 'wave': wave})
                         try:
-                            branch = futures[task.task_id].result()
+                            branch = future.result()
                             save(self.output / 'progress.json', {'phase': 'merging_and_reviewing',
                                  'wave': wave, 'active_tasks': [task.task_id],
                                  'completed': len(self.results), 'total': len(plan.tasks)})
-                            self.results[task.task_id] = self.merge_branch(task, branch, wave)
-                        except BudgetExceeded:
+                            result = self.merge_branch(task, branch, wave)
+                            if result['status'] == 'repair_pending':
+                                repairs.append((task, result['feedback'], result['force_strong']))
+                            else:
+                                self.results[task.task_id] = result
+                        except (BudgetExceeded, CodexTransportError):
                             raise
                         except Exception as exc:
                             self.ledger.event('parallel_fallback', {'task': task.task_id, 'error': str(exc)})
-                            self.results[task.task_id] = self.work(task, feedback={'parallel_error': str(exc)}, start_attempt=1)
+                            repairs.append((task, {'parallel_error': str(exc)}, False))
+                        self.ledger.event('branch_processed', {'task': task.task_id, 'wave': wave,
+                                          'elapsed_seconds': time.monotonic() - started,
+                                          'repair_pending': task.task_id not in self.results})
                         save(self.output / 'tasks.json', self.results)
+                for task, feedback, strong in repairs:
+                    self.ledger.event('deferred_repair_started', {'task': task.task_id, 'wave': wave})
+                    kwargs = {'force_strong': True} if strong else {}
+                    self.results[task.task_id] = self.work(task, feedback=feedback, start_attempt=1, **kwargs)
+                    save(self.output / 'tasks.json', self.results)
+            for task in plan.tasks:
+                if task.task_id in self.results:
+                    self.results[task.task_id].setdefault('task', task.model_dump())
             save(self.output / 'tasks.json', self.results)
         save(self.output / 'progress.json', {'phase': 'construction_finished', 'results': self.results})
 
@@ -639,10 +799,13 @@ class Runtime:
             self.reference['review_limitations'] = self.reference_limitations
             save(self.output / 'reference-summary.json', self.reference)
             self.inspect()
-            plan = self.call('plan', Plan, {'instruction': self.c.instruction,
+            plan = self.call('plan', initial_plan_schema(self.c), {'instruction': self.c.instruction,
+                'initial_task_count': {'minimum': self.c.initial_task_min, 'maximum': self.c.initial_task_max},
                 'instruction_detail': 'Return ordered construction tasks with stable semantic IDs. '
                 'Decide the minimal true dependency DAG, explaining dependencies in dependency_reason. '
                 'List reads_object_ids for supports, placement context and shared materials. '
+                'List optional_object_ids explicitly for uncertain objects or props whose support may be absent; '
+                'workers may omit only those IDs with a source-based reason. Keep all others required. '
                 'Mark parallel_safe=true only for disjoint object-local geometry with baked modifiers '
                 'and no global world/render/camera/shared-material edits or external parents/constraints. '
                 'Shell, lighting and global material changes are exclusive (parallel_safe=false). '
@@ -650,6 +813,9 @@ class Runtime:
                 'construction task: the scheduler always performs independent final review itself. '
                 'Use critical severity to take over seriously wrong architecture/major geometry immediately. '
                 'Cover shell, openings, major furniture and required visible details.',
+                'repair_granularity': 'Prefer separate tasks for independently repairable windows, doors, '
+                    'switches and props. Keep a coherent multipart object together, but do not group unrelated '
+                    'objects solely because they share a wall; one defect should not force rebuilding all siblings.',
                 'parent_revision': self.revision, 'current_inventory': self.inventory,
                 'reference_geometry': self.reference, 'budget': self.ledger.summary(),
                 'max_strong_takeovers': self.c.max_takeovers,
@@ -661,7 +827,7 @@ class Runtime:
                     'Budget exclusions do not mean actual costs are known.'},
                 self.c.source_images, strong=True)
             save(self.output / 'plan.json', plan.model_dump())
-            self.schedule(plan)
+            plan = self.schedule(plan) or plan
             if all(r['status'] == 'candidate_committed' for r in self.results.values()):
                 # Regenerate whole-scene evidence after all local commits; fresh independent gate.
                 self.bridge('prepare', self.current, self.output / 'final-evidence')
@@ -673,33 +839,54 @@ class Runtime:
                     self.ledger.settle(key, None, {'backend': 'codex', 'native_aha_gate': True})
                 if result['verdict'] == 'invalid_review':
                     raise InvalidFinalReview(result['error'])
-                if result['verdict'] != 'accepted' and self.takeovers < self.c.max_takeovers:
+                completion_repairs = 0
+                evidence_dir = self.output / 'final-evidence'
+                for continuation in range(self.c.completion_repair_budget):
+                    if result['verdict'] == 'accepted' or self.takeovers >= self.c.max_takeovers:
+                        break
                     # Final major failures may go straight to expensive reconstruction.
                     ids = sorted({oid for t in plan.tasks for oid in t.object_ids})
                     if len(ids) <= 32:
+                        completion_repairs += 1
+                        save(self.output / 'completion-state.json', {
+                            'repair_continuations': completion_repairs,
+                            'repair_budget': self.c.completion_repair_budget})
                         repair = Work(task_id='final_repair', object_ids=ids, severity='critical',
                             instruction='Repair the independent final judge findings using source evidence.')
                         self.results[repair.task_id] = self.work(repair, result['visual_review'], force_strong=True)
                         save(self.output / 'tasks.json', self.results)
                         if self.results[repair.task_id]['status'] == 'candidate_committed':
-                            self.bridge('prepare', self.current, self.output / 'repaired-final-evidence')
+                            repaired_evidence = self.output / f'repaired-final-evidence-{continuation + 1}'
+                            self.bridge('prepare', self.current, repaired_evidence)
+                            evidence_dir = repaired_evidence
                             key = self.ledger.reserve('final_judge_after_takeover', self.c.judge.call_reservation_usd,
                                           budget_exempt=self.c.exempt(self.c.judge), category='codex_cli')
                             try:
-                                result = self.bridge('review', self.current, self.output / 'repaired-final-evidence')
+                                result = self.bridge('review', self.current, repaired_evidence)
                             finally:
                                 self.ledger.settle(key, None, {'backend': 'codex', 'native_aha_gate': True})
                             if result['verdict'] == 'invalid_review':
                                 raise InvalidFinalReview(result['error'])
-                status = 'layout_validated' if result['verdict'] == 'accepted' else 'needs_repair'
-                evidence_dir = (self.output / 'repaired-final-evidence' if
-                    (self.output / 'repaired-final-evidence').exists() else self.output / 'final-evidence')
+                        else:
+                            break
+                    else:
+                        break
+                status = ('layout_validated' if result['verdict'] == 'accepted' and not any(
+                    r.get('retained_after_failure') for r in self.results.values()) else 'needs_repair')
+                save(self.output / 'completion-state.json', {
+                    'repair_continuations': completion_repairs,
+                    'repair_budget': self.c.completion_repair_budget,
+                    'status': status,
+                    'budget_exhausted': result['verdict'] != 'accepted' and
+                        completion_repairs >= self.c.completion_repair_budget})
                 save(self.output / 'handoff.json', {'scene': str(self.current),
                      'evidence': str(evidence_dir), 'layout_status': status,
                      'delivery_accepted': False,
                      'next_step': 'Bind this layout to the AHA task acceptance/delivery workflow.'})
         except InvalidFinalReview as exc:
             status, error = 'blocked_review', str(exc)
+        except CodexTransportError as exc:
+            status, error = 'blocked_transport', str(exc)
         except BudgetExceeded as exc:
             status, error = 'incomplete_budget', str(exc)
         except Exception as exc:

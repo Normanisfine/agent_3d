@@ -18,8 +18,8 @@ from aha3d.blender.variants import place_asset
 def material_state(material):
     if material is None:
         return None
-    result = {'name': material.name, 'color': list(material.diffuse_color),
-              'roughness': material.roughness, 'metallic': material.metallic}
+    result = {'name': material.name, 'color': list(getattr(material, 'diffuse_color', getattr(material, 'color', ()))),
+              'roughness': getattr(material, 'roughness', None), 'metallic': getattr(material, 'metallic', None)}
     if material.use_nodes:
         result['nodes'] = []
         for node in material.node_tree.nodes:
@@ -50,8 +50,37 @@ def inventory(details=None):
     for root in roots():
         if root['instance_id'] in result:
             raise ValueError('Duplicate semantic root: ' + root['instance_id'])
-        parts = [o for o in [root, *descendants(root)] if o.type == 'MESH']
+        hierarchy = [root, *descendants(root)]
+        parts = [o for o in hierarchy if o.type == 'MESH']
+        lights = [o for o in hierarchy if o.type == 'LIGHT']
+        environment = None
+        if root.get('semantic_class') == 'lighting/environment':
+            world = bpy.context.scene.world
+            if world is None or root.get('world_datablock') != world.name:
+                raise ValueError('Environment root must bind the active world_datablock')
+            environment = material_state(world)
         points = [o.matrix_world @ v.co for o in parts for v in o.data.vertices]
+        light_state = []
+        if environment is not None:
+            points.append(root.matrix_world.translation.copy())
+        for obj in lights:
+            data = obj.data
+            values = {'type': data.type, 'energy': data.energy, 'color': list(data.color),
+                      'shadow_soft_size': getattr(data, 'shadow_soft_size', 0.),
+                      'size': getattr(data, 'size', 0.), 'size_y': getattr(data, 'size_y', 0.),
+                      'spot_size': getattr(data, 'spot_size', 0.),
+                      'spot_blend': getattr(data, 'spot_blend', 0.),
+                      'angle': getattr(data, 'angle', 0.)}
+            numeric = [values[k] for k in values if k not in ('type', 'color')] + values['color']
+            if not all(math.isfinite(v) and v >= 0 for v in numeric):
+                raise ValueError('Invalid light parameters: ' + obj.name)
+            if data.use_nodes:
+                raise ValueError('Use explicit light parameters, not light node graphs')
+            light_state.append((obj.name, [list(r) for r in obj.matrix_world], values,
+                                obj.hide_render, obj.hide_viewport))
+            if not all(math.isfinite(v) for row in obj.matrix_world for v in row):
+                raise ValueError('Nonfinite light transform: ' + obj.name)
+            points.append(obj.matrix_world.translation.copy())
         if not points or not all(math.isfinite(x) for p in points for x in p):
             raise ValueError('Empty/nonfinite semantic geometry: ' + root['instance_id'])
         lo = [min(p[i] for p in points) for i in range(3)]
@@ -70,9 +99,11 @@ def inventory(details=None):
                                    indices, [p.loop_total for p in mesh.polygons],
                                    obj.hide_render, obj.hide_viewport,
                                    [material_state(mat) for mat in mesh.materials]))
-            details[root['instance_id']] = mesh_state
+            details[root['instance_id']] = (mesh_state, light_state, environment)
         result[root['instance_id']] = {'class': root.get('semantic_class'),
-            'parts': len(parts), 'min': lo, 'max': hi}
+            'parts': len(parts), 'min': lo, 'max': hi,
+            'lights': light_state, 'environment': environment,
+            'evidence_kind': 'appearance' if (lights or environment is not None) and not parts else 'geometry'}
     return result
 
 
@@ -105,6 +136,8 @@ def merge_objects(ids):
     if any(obj.get('instance_id') and obj.get('instance_id') not in ids for obj in keep):
         raise ValueError('Parallel merge contains an unassigned nested semantic root')
     for obj in keep:
+        if obj.get('semantic_class') == 'lighting/environment':
+            raise ValueError('Environment lighting requires an exclusive serial task')
         if obj.parent is not None and obj.parent not in keep:
             raise ValueError('Parallel objects cannot depend on external parent transforms')
         local_modifiers = {'BEVEL', 'WEIGHTED_NORMAL', 'SUBSURF', 'TRIANGULATE', 'SOLIDIFY', 'DECIMATE'}
@@ -134,7 +167,12 @@ def main():
     before = inventory(before_parts)
     before_cameras = cameras()
     proposal = req['proposal']
-    ids = proposal['object_ids']
+    omitted = proposal.get('omitted_objects', {})
+    if not set(omitted) <= set(proposal['object_ids']):
+        raise ValueError('Omission outside assigned scope')
+    ids = [oid for oid in proposal['object_ids'] if oid not in omitted]
+    if not ids or set(omitted) & set(before):
+        raise ValueError('Omission cannot remove or replace existing objects; at least one object is required')
     if req.get('verify_only'):
         bpy.ops.wm.open_mainfile(filepath='/work/scene.blend', load_ui=False)
     elif req.get('merge_only'):
@@ -177,6 +215,8 @@ def main():
         root.location = proposal['location']
     after_parts = {}
     after = inventory(after_parts)
+    if set(omitted) & set(after):
+        raise ValueError('Omitted objects must remain absent, without placeholders')
     if req.get('merge_only'):
         expected = req['expected_objects']
         for identity in ids:
@@ -205,7 +245,7 @@ def main():
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath='/work/scene.blend')
     Path('/work/validation.json').write_text(json.dumps({'ok': True, 'changed_ids': sorted(changed),
-                                                       'objects': after}, indent=2))
+                                                       'objects': after, 'omitted_objects': omitted}, indent=2))
 
 
 if __name__ == '__main__':

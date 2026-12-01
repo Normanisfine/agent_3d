@@ -27,10 +27,11 @@ def main():
             command += ['--out', str(output)]
             subprocess.run(command, check=True)
             return output
-        from aha3d.workflow.object_review import generate
+        from agen3d.multiagent.aha.object_evidence import generate
         def objects(spec, output):
-            generate(spec, output, blender=request['blender'], python=sys.executable,
-                     tools_root=tools, threads=2)
+            generate(spec, output, blender=request['blender'],
+                     tools_root=tools, threads=2,
+                     target_object_ids=request.get('target_object_ids'))
         layout_gate.prepare(spec, directory, runner=render, object_runner=objects)
         result = layout_gate.review_request(spec, directory)
     elif action == 'review':

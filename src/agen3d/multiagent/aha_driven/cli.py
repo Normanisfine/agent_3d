@@ -19,15 +19,17 @@ def main():
     p.add_argument('--output', type=Path, required=True, help='New session directory')
     p.add_argument('--cuda', action='store_true')
     p.add_argument('--inventory', type=Path, help='Boxer inventory.json with adjacent inventory_crops/')
-    for name in ('status', 'inventory-plan', 'packet', 'propose', 'build', 'review', 'commit', 'final-review', 'capacity', 'wave', 'merge', 'export'):
+    for name in ('status', 'inventory-plan', 'packet', 'propose', 'build', 'review', 'commit', 'final-review', 'capacity', 'wave', 'wave-run', 'merge', 'export', 'abandon', 'register-plan'):
         p = commands.add_parser(name)
         p.add_argument('session', type=Path)
-        if name in ('wave', 'inventory-plan'):
-            p.add_argument('--plan', type=Path, required=name == 'inventory-plan')
+        if name in ('wave', 'wave-run', 'inventory-plan', 'register-plan'):
+            p.add_argument('--plan', type=Path, required=name in ('inventory-plan', 'register-plan'))
         if name == 'merge':
             p.add_argument('--branch', required=True)
-        if name in ('packet', 'build'):
+        if name in ('packet', 'build', 'abandon'):
             p.add_argument('--task', type=Path, required=True)
+        if name == 'abandon':
+            p.add_argument('--reason', required=True)
         if name == 'packet':
             p.add_argument('--images', nargs='+', required=True, help='Registered source image IDs')
             p.add_argument('--assets', nargs='*', default=[], help='Only relevant registered asset IDs')
@@ -58,9 +60,11 @@ def main():
         elif name == 'export':
             from ..aha.artifacts import export_output
             result = export_output(session)
+        elif name == 'register-plan':
+            result = session.register_plan(Plan.model_validate(read(args.plan)))
         elif name == 'inventory-plan':
             result = session.register_inventory_plan(InventoryPlan.model_validate(read(args.plan)))
-        elif name == 'wave':
+        elif name in ('wave', 'wave-run'):
             if args.plan:
                 data = read(args.plan)
                 if session.boxer is not None and 'omissions' in data:
@@ -73,7 +77,7 @@ def main():
                 plan = session.boxer.plan
             else:
                 parser.error('wave requires --plan or a registered inventory-plan')
-            result = session.build_wave(plan)
+            result = session.build_wave(plan, process=name == 'wave-run')
         elif name == 'merge':
             result = session.merge(args.branch)
         elif name == 'packet':
@@ -84,6 +88,8 @@ def main():
         elif name == 'build':
             result = session.build(Work.model_validate(read(args.task)),
                                    Proposal.model_validate(read(args.proposal)))
+        elif name == 'abandon':
+            result = session.abandon(Work.model_validate(read(args.task)), args.reason)
         elif name == 'review':
             result = session.review(args.candidate,
                 Review.model_validate(read(args.review)) if args.review else None, strong=args.strong)
