@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, model_validator, create_model
 from agen3d.schema import Record
 from ..contracts import ModelSpec, ServiceSpec
 
@@ -14,10 +14,18 @@ class Work(Record):
     object_ids: list[str] = Field(min_length=1, max_length=32)
     instruction: str = Field(min_length=1, max_length=12000)
     depends_on: list[str] = Field(default_factory=list)
+    order_after: list[str] = Field(default_factory=list, description='Wait for terminal completion, not success; execution barriers only.')
     severity: Literal['routine', 'critical'] = 'routine'
     parallel_safe: bool = Field(default=False, description='True only for independent object-local changes; global scene changes are exclusive.')
     reads_object_ids: list[str] = Field(default_factory=list, description='Existing objects used for support, placement or shared material context.')
     dependency_reason: str = ''
+    optional_object_ids: list[str] = Field(default_factory=list, description='Assigned objects that may be omitted with an explicit source-based reason; never silently omit required objects.')
+
+    @model_validator(mode='after')
+    def optional_scope(self):
+        if not set(self.optional_object_ids) <= set(self.object_ids):
+            raise ValueError('Optional objects must belong to the assigned scope')
+        return self
 
 
 class Plan(Record):
@@ -28,7 +36,7 @@ class Plan(Record):
     def dag(self):
         seen = set()
         for task in self.tasks:
-            if task.task_id in seen or not set(task.depends_on) <= seen:
+            if task.task_id in seen or not set(task.depends_on + task.order_after) <= seen:
                 raise ValueError('Tasks must have unique IDs and topologically ordered dependencies')
             seen.add(task.task_id)
         return self
@@ -39,6 +47,7 @@ class Proposal(Record):
     object_ids: list[str] = Field(min_length=1)
     route: Literal['code', 'asset', 'hunyuan', 'abstain']
     reason: str = Field(min_length=1)
+    omitted_objects: dict[str, str] = Field(default_factory=dict, description='Optional assigned ID to source-based omission reason. Keep object_ids equal to the full assigned scope.')
     code: str = Field(default='', max_length=100000)
     asset_id: str | None = None
     image_id: str | None = None
@@ -52,6 +61,11 @@ class Proposal(Record):
     @model_validator(mode='after')
     def required(self):
         import math
+        if (not set(self.omitted_objects) <= set(self.object_ids)
+                or any(not reason.strip() for reason in self.omitted_objects.values())):
+            raise ValueError('Omissions require assigned IDs and nonempty reasons')
+        if self.omitted_objects and (self.route != 'code' or set(self.omitted_objects) == set(self.object_ids)):
+            raise ValueError('Partial omissions require code and at least one constructed object; otherwise abstain')
         if not all(math.isfinite(x) for x in (*self.location, *self.dimensions, self.rotation_z)):
             raise ValueError('Transforms must be finite')
         if min(self.dimensions) <= 0:
@@ -65,6 +79,12 @@ class Proposal(Record):
         if self.route in {'asset', 'hunyuan'} and len(self.object_ids) != 1:
             raise ValueError('Asset/generation tasks replace exactly one semantic root')
         return self
+
+
+class RepairDecision(Record):
+    action: Literal['retry', 'blocked']
+    reason: str = Field(min_length=1)
+    instruction: str = Field(min_length=1, max_length=12000)
 
 
 class Review(Record):
@@ -89,6 +109,14 @@ class ReferenceReview(Review):
                               'Must be empty for verdict=pass; nonempty for verdict=repair.')
     limitations: list[str] = Field(default_factory=list, description='Non-blocking uncertainties or '
                                   'approximate reference artifacts to carry into construction.')
+
+
+class ObjectReview(Review):
+    object_id: str
+
+
+class BatchReview(Record):
+    reviews: list[ObjectReview] = Field(min_length=1, max_length=4)
 
 
 class Preparation(Record):
@@ -128,6 +156,19 @@ class Config(Record):
     budget_usd: float = Field(default=5., gt=0, allow_inf_nan=False)
     judge_reserve_usd: float = Field(default=1., gt=0, allow_inf_nan=False)
     repair_reserve_usd: float = Field(default=1., gt=0, allow_inf_nan=False)
+    max_task_attempts: int | None = Field(default=5, ge=1,
+        description='Maximum construction attempts per task; null disables the attempt ceiling.')
+    initial_task_min: int = Field(default=1, ge=1, le=32)
+    initial_task_max: int = Field(default=32, ge=1, le=32)
+    completion_repair_budget: int = Field(default=3, ge=0, le=20,
+        description='Whole-scene repair continuations after rejected final review; separate from object attempts.')
+    targeted_evidence: bool = False
+    critic_batching: bool = False
+    critic_batch_size: int = Field(default=2, ge=2, le=4)
+    adaptive_repairs: bool = False
+    concurrent_repairs: bool = False
+    retain_failed_candidates: bool = Field(default=True,
+        description='Commit the latest technically verified candidate with a needs_repair marker after task failure.')
     max_takeovers: int = Field(default=3, ge=1, le=20)
     max_generations: int = Field(default=2, ge=0, le=20)
     timeout_s: int = Field(default=1200, ge=1, le=7200)
@@ -148,6 +189,8 @@ class Config(Record):
 
     @model_validator(mode='after')
     def budgets(self):
+        if self.initial_task_min > self.initial_task_max:
+            raise ValueError('initial_task_min must not exceed initial_task_max')
         if self.preparation:
             if self.source_scene or self.layout_spec or self.source_images or self.masks:
                 raise ValueError('Preparation generates scene/layout/evidence; do not mix prepared inputs')
@@ -204,3 +247,9 @@ def layout(c, scene):
             spec[key] = str((spec_path.parent / spec[key]).resolve())
     spec['source_scene'] = str(Path(scene).resolve())
     return spec
+
+
+def initial_plan_schema(config):
+    """Constrain the initial planner response without limiting later repair plans."""
+    return create_model('Plan', __base__=Plan, tasks=(list[Work],
+        Field(min_length=config.initial_task_min, max_length=config.initial_task_max)))

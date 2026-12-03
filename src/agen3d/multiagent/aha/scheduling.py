@@ -117,21 +117,32 @@ assert len(bpy.context.scene.objects) == 12
     return result
 
 
+TERMINAL_STATUSES = {'candidate_committed', 'blocked_construction', 'skipped'}
+
+
+def dependencies_finished(task, results):
+    return all(results.get(dep, {}).get('status') in TERMINAL_STATUSES
+               for dep in task.depends_on + task.order_after)
+
+
 def dependency_plan(plan):
     """Honor semantic dependencies; add ordered read/write conflicts and global barriers."""
     tasks = []
     added = []
     for task in plan.tasks:
         deps = set(task.depends_on)
+        barriers = set(task.order_after)
         for earlier in tasks:
             write, read = set(task.object_ids), set(task.reads_object_ids)
             prior_write, prior_read = set(earlier.object_ids), set(earlier.reads_object_ids)
             reason = ('exclusive scene task' if not task.parallel_safe or not earlier.parallel_safe
                       else 'object read/write conflict' if write & (prior_write | prior_read) or read & prior_write else None)
-            if reason and earlier.task_id not in deps:
-                deps.add(earlier.task_id)
+            if reason and earlier.task_id not in deps | barriers:
+                (barriers if reason == 'exclusive scene task' else deps).add(earlier.task_id)
                 added.append({'from': earlier.task_id, 'to': task.task_id, 'reason': reason})
-        tasks.append(task.model_copy(update={'depends_on': [t.task_id for t in tasks if t.task_id in deps]}))
+        tasks.append(task.model_copy(update={
+            'depends_on': [t.task_id for t in tasks if t.task_id in deps],
+            'order_after': [t.task_id for t in tasks if t.task_id in barriers]}))
     return Plan(summary=plan.summary, tasks=tasks), added
 
 
@@ -140,7 +151,7 @@ def ready_tasks(plan, results, count):
     for task in plan.tasks:
         if task.task_id in results:
             continue
-        if all(dep in results and results[dep]['status'] == 'candidate_committed' for dep in task.depends_on):
+        if dependencies_finished(task, results):
             ready.append(task)
             if not task.parallel_safe or len(ready) == count:
                 break

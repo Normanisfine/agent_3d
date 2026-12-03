@@ -66,7 +66,7 @@ def main():
         for p in out.glob("*.jpg"):
             if "_ov" not in p.name or p.name.endswith("_MAT_ov.jpg"):
                 shutil.copy2(p, TEAM / "panels" / p.name)
-        for name, dst in (("results.pdf", "small-object-results.pdf"), ("../pipeline/system.pdf", "system-pipeline.pdf")):
+        for name, dst in (("results.pdf", "small-object-results.pdf"), ("tolerance.pdf", "small-object-tolerance.pdf"), ("../pipeline/system.pdf", "system-pipeline.pdf")):
             if (FIG / name).exists():
                 shutil.copy2(FIG / name, TEAM / dst)
         print("copied to", TEAM)

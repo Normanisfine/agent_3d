@@ -9,6 +9,7 @@ from pathlib import Path
 from ..aha.contracts import Config, Proposal, Review, Work, layout
 from ..aha.runtime import Runtime, reference_summary
 from ..aha.artifacts import file_revision
+from ..aha.scheduling import dependencies_finished
 from ..aha.reviews import bind
 from ..providers import Provider
 from ..store import Ledger, save
@@ -78,6 +79,8 @@ class Session(ParallelSteps, Runtime):
             self.current = Path(state['current'])
             self.capacity = state.get('capacity', self.capacity)
             self._model_slots = threading.BoundedSemaphore(self.capacity['selected']['model_calls'])
+            self.attempts = state.get('attempts', {})
+            self.completion_failures = state.get('completion_failures', 0)
             self.branches = state.get('branches', {})
             self.waves = state.get('waves', {})
             for name in FIELDS:
@@ -103,7 +106,9 @@ class Session(ParallelSteps, Runtime):
             state.update(config=self.c.model_dump(), current=str(self.current) if self.current else None,
                          created_at=self.created_at, active_seconds=self.active_seconds,
                          candidates=self.candidates, ready=self.ready,
-                         capacity=self.capacity, branches=getattr(self, 'branches', {}),
+                         capacity=self.capacity, attempts=getattr(self, 'attempts', {}),
+                         completion_failures=getattr(self, 'completion_failures', 0),
+                         branches=getattr(self, 'branches', {}),
                          waves=getattr(self, 'waves', {}))
             if self.boxer is not None:
                 state['boxer'] = self.boxer.model_dump()
@@ -127,6 +132,8 @@ class Session(ParallelSteps, Runtime):
                 'output': read(self.output / 'output.json') if (self.output / 'output.json').exists() else None,
                 'scene': str(self.current), 'revision': self.revision,
                 'ready': self.ready, 'results': self.results, 'capacity': self.capacity,
+                'attempts': getattr(self, 'attempts', {}),
+                'max_task_attempts': self.c.max_task_attempts,
                 'branches': {k: {'task_id': v['task']['task_id'], 'status': v['status']}
                              for k, v in getattr(self, 'branches', {}).items()},
                 'candidates': {k: {'task_id': v['task']['task_id'], 'status': v['status']}
@@ -158,12 +165,59 @@ class Session(ParallelSteps, Runtime):
             self.boxer.plan = plan
         return decisions
 
+    def register_plan(self, plan):
+        from ..aha.contracts import initial_plan_schema
+        checked = initial_plan_schema(self.c).model_validate(plan.model_dump())
+        path = self.output / 'construction-plan.json'
+        if path.exists() or self.results or getattr(self, 'attempts', {}):
+            raise ValueError('Register the initial plan once, before construction')
+        save(path, checked.model_dump())
+        return {'plan': str(path), 'tasks': len(checked.tasks)}
+
     def check_task(self, task):
+        plan_path = self.output / 'construction-plan.json'
+        if plan_path.exists():
+            planned = {t['task_id']: t for t in read(plan_path)['tasks']}
+            if (task.task_id not in planned or
+                    task.object_ids != planned[task.task_id]['object_ids']):
+                raise ValueError('Task identity/scope differs from registered initial plan')
         if self.boxer is not None:
             self.boxer.check_scope(task)
-        for dependency in task.depends_on:
-            if self.results.get(dependency, {}).get('status') != 'candidate_committed':
-                raise ValueError('Uncommitted dependency: ' + dependency)
+        if not dependencies_finished(task, self.results):
+            raise ValueError('Unfinished dependency: ' + task.task_id)
+        if task.task_id in self.results:
+            raise ValueError('Task already terminal: ' + task.task_id)
+
+    def begin_attempt(self, task):
+        if getattr(self, 'completion_failures', 0) > self.c.completion_repair_budget:
+            raise ValueError('Completion repair budget exhausted; export incomplete results')
+        self.check_task(task)
+        attempts = getattr(self, 'attempts', {})
+        if (self.c.max_task_attempts is not None
+                and attempts.get(task.task_id, 0) >= self.c.max_task_attempts):
+            raise ValueError('Task attempt limit reached; abandon the task with its failure reason')
+        self.attempts = attempts
+        attempts[task.task_id] = attempts.get(task.task_id, 0) + 1
+
+    def abandon(self, task, reason):
+        self.check_task(task)
+        if not reason.strip():
+            raise ValueError('A failure reason is required')
+        if (self.c.max_task_attempts is not None
+                and getattr(self, 'attempts', {}).get(task.task_id, 0) < self.c.max_task_attempts):
+            raise ValueError('Use the remaining repair attempts before abandoning the task')
+        if any(row['task']['task_id'] == task.task_id and row['status'] == 'reviewed'
+               for row in self.candidates.values()):
+            raise ValueError('Commit or resolve the passing candidate before abandoning its task')
+        result = {**self.finish_failed_task(task, reason),
+                  'attempts': getattr(self, 'attempts', {}).get(task.task_id, 0),
+                  'task': task.model_dump()}
+        if result.get('retained_after_failure'):
+            save(self.output / 'handoff.json', {'scene': str(self.current),
+                 'layout_status': 'needs_repair', 'delivery_accepted': False})
+        self.results[task.task_id] = result
+        save(self.output / 'tasks.json', self.results)
+        return result
 
     def packet(self, task, image_ids, asset_ids):
         self.check_task(task)
@@ -178,9 +232,14 @@ class Session(ParallelSteps, Runtime):
                   'current_inventory': shared['current_inventory'],
                   'instruction': shared['instruction'] + ' Abstain when evidence is insufficient.',
                   'parallel_contract': shared['parallel_contract'],
+                  'failed_dependencies': shared['failed_dependencies'],
+                  'dependency_recovery': shared['dependency_recovery'],
                   'helper_api': shared['helper_api'],
                   'helper_example': shared['helper_example'],
                   'assembly_example': shared['assembly_example'],
+                  'previous_attempt': shared['previous_attempt'],
+                  'repair_strategy': shared['repair_strategy'],
+                  'feedback': shared['feedback'],
                   'images': images, 'schema': Proposal.model_json_schema()}
         if self.boxer is not None:
             items, crops = self.boxer.evidence(task)
@@ -222,11 +281,13 @@ class Session(ParallelSteps, Runtime):
         return super().call(role, schema, packet, images, **kwargs)
 
     def build(self, task, proposal):
-        self.check_task(task)
+        self.begin_attempt(task)
         identity = uuid.uuid4().hex
         folder = self.output / 'candidates' / identity
         candidate, request = self.construct(task, proposal, folder)
-        return self.register_candidate(identity, task, candidate, folder, request)
+        result = self.register_candidate(identity, task, candidate, folder, request)
+        self.candidates[identity]['proposal'] = proposal.model_dump()
+        return result
 
     def register_candidate(self, identity, task, candidate, folder, request):
         save(folder / 'review-request.json', request)
@@ -253,6 +314,10 @@ class Session(ParallelSteps, Runtime):
     def review(self, identity, review=None, *, strong=False):
         row, request = self.candidate(identity)
         task = Work.model_validate(row['task'])
+        omitted = read(Path(row['folder']) / 'validation.json').get('omitted_objects', {})
+        if not set(omitted) <= set(task.optional_object_ids):
+            raise ValueError('Candidate omitted required objects')
+        task = task.model_copy(update={'object_ids': [oid for oid in task.object_ids if oid not in omitted]})
         images = {k: request['images'][k] for oid in task.object_ids
                   for k in request['object_views'].get(oid, [])}
         if any(not request['object_views'].get(oid) for oid in task.object_ids):
@@ -265,6 +330,10 @@ class Session(ParallelSteps, Runtime):
         save(path, review.model_dump())
         row.update(status='reviewed' if review.verdict == 'pass' else 'needs_repair',
                    review_revision=file_revision(path))
+        if review.verdict != 'pass':
+            proposal = Proposal.model_validate(row['proposal'] if 'proposal' in row else
+                                               read(Path(row['folder']) / 'request.json')['proposal'])
+            self.remember_attempt(Work.model_validate(row['task']), proposal, row['scene'], review.model_dump())
         self.ledger.event('driven_review', {'candidate': identity, 'external': external,
                                           'verdict': review.verdict})
         return review.model_dump()
@@ -288,7 +357,8 @@ class Session(ParallelSteps, Runtime):
             branch['status'] = 'committed'
             self.waves[branch['wave']]['allowed_revisions'].append(self.revision)
         receipt = {'status': 'candidate_committed', 'scene': str(self.current),
-                   'revision': self.revision, 'final_accepted': False}
+                   'revision': self.revision, 'final_accepted': False,
+                   'omitted_objects': self.inventory.get('omitted_objects', {})}
         self.results[row['task']['task_id']] = receipt
         save(self.output / 'latest_candidate.json', receipt)
         # Any prior final gate describes a different scene revision.
@@ -297,6 +367,8 @@ class Session(ParallelSteps, Runtime):
         return receipt
 
     def final_review(self):
+        if getattr(self, 'completion_failures', 0) > self.c.completion_repair_budget:
+            raise ValueError('Completion repair budget exhausted; export incomplete results')
         if self.boxer is not None and (self.boxer.plan is None or any(
                 d['action'] == 'assigned' for d in self.inventory_decisions().values())):
             raise ValueError('Complete assigned inventory tasks or record omissions before final review')
@@ -314,11 +386,19 @@ class Session(ParallelSteps, Runtime):
                                          'wall_seconds': time.monotonic() - started})
         if file_revision(self.current) != self.revision:
             raise ValueError('Canonical scene changed during final review')
+        if result['verdict'] not in ('accepted', 'invalid_review'):
+            self.completion_failures = getattr(self, 'completion_failures', 0) + 1
         handoff = {'scene': str(self.current), 'revision': self.revision, 'evidence': str(folder),
-                   'layout_status': 'layout_validated' if result['verdict'] == 'accepted'
+                   'layout_status': 'layout_validated' if result['verdict'] == 'accepted' and not any(
+                       r.get('retained_after_failure') for r in self.results.values())
                                     else 'blocked_review' if result['verdict'] == 'invalid_review'
                                     else 'needs_repair',
                    'delivery_accepted': False,
                    'next_step': 'Use existing AHA task acceptance/delivery workflow.'}
+        handoff['completion_repair_budget'] = self.c.completion_repair_budget
+        handoff['completion_repair_continuations_remaining'] = max(
+            0, self.c.completion_repair_budget - max(0, getattr(self, 'completion_failures', 0) - 1))
+        handoff['completion_repair_budget_exhausted'] = (
+            getattr(self, 'completion_failures', 0) > self.c.completion_repair_budget)
         save(self.output / 'handoff.json', handoff)
         return handoff

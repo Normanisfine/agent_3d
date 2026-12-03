@@ -92,7 +92,7 @@ def test_rejected_review_does_not_mutate_scene(session):
     assert session.current == original
 
 
-def test_close_exports_rejected_candidate_and_preserves_commit_gate(session):
+def test_close_exports_canonical_and_preserves_commit_gate(session):
     from agen3d.multiagent.aha.artifacts import record_candidate
     identity = build(session)
     row = session.candidates[identity]
@@ -103,8 +103,8 @@ def test_close_exports_rejected_candidate_and_preserves_commit_gate(session):
     session.close()
     report = json.loads((session.output / 'report.json').read_text())
     assert report['scene'] == str(original)
-    assert report['output']['source_scene'] == row['scene']
-    assert report['output']['local_review']['verdict'] == 'repair'
+    assert report['output']['source_scene'] == str(original)
+    assert report['output']['local_review'] is None
     assert report['output']['delivery_accepted'] is False
     resumed = Session.open(session.output)
     try:
@@ -418,3 +418,106 @@ def test_boxer_inventory_serial_wave_and_resume(session, tmp_path, monkeypatch):
             resumed.check_task(task.model_copy(update={'object_ids':['chair']}))
     finally:
         resumed.close()
+
+
+
+def test_five_attempts_persist_then_abandon_releases_child(session):
+    parent = Work(task_id='desk', object_ids=['desk'], instruction='Build desk')
+    child = Work(task_id='lamp', object_ids=['lamp'], instruction='Build lamp', depends_on=['desk'])
+    with pytest.raises(ValueError, match='remaining repair'):
+        session.abandon(parent, 'No valid desk')
+    for _ in range(5):
+        identity = build(session)
+        session.review(identity, review(session, identity, verdict='repair'))
+    with pytest.raises(ValueError, match='attempt limit'):
+        build(session)
+    with pytest.raises(ValueError, match='dependency'):
+        session.packet(child, ['source'], [])
+    session.close()
+    resumed = Session.open(session.output)
+    try:
+        assert resumed.attempts['desk'] == 5
+        resumed.abandon(parent, 'Desk failed review after five attempts')
+        packet = json.loads(resumed.packet(child, ['source'], []).read_text())
+        assert packet['failed_dependencies']['desk']['reason'] == 'Desk failed review after five attempts'
+        assert packet['failed_dependencies']['desk']['task']['object_ids'] == ['desk']
+        assert 'Do not create or edit a failed parent' in packet['dependency_recovery']
+        assert packet['task']['object_ids'] == ['lamp']
+        assert resumed.current.read_bytes() == session.current.read_bytes()
+    finally:
+        resumed.close()
+
+
+def test_failed_parallel_builds_share_serial_attempt_limit(session, monkeypatch):
+    for _ in range(5):
+        wave_fixture(session, monkeypatch, fail='desk')
+    with pytest.raises(ValueError, match='attempt limit'):
+        build(session)
+
+
+def test_unlimited_parallel_waves_pass_preflight_above_old_ceiling(session, monkeypatch):
+    session.c.max_task_attempts = None
+    session.attempts = {'desk': 12, 'chair': 12}
+    result = wave_fixture(session, monkeypatch)
+    assert all(row['status'] == 'built' for row in result['results'].values())
+    assert session.attempts['desk'] == 13
+
+
+def test_unlimited_attempts_survive_reopen_and_allow_explicit_abandon(session):
+    session.c.max_task_attempts = None
+    for _ in range(12):
+        identity = build(session)
+        session.review(identity, review(session, identity, verdict='repair'))
+    session.close()
+    resumed = Session.open(session.output)
+    try:
+        assert resumed.c.max_task_attempts is None
+        assert resumed.attempts['desk'] == 12
+        task = Work(task_id='desk', object_ids=['desk'], instruction='Build desk')
+        resumed.begin_attempt(task)
+        assert resumed.attempts['desk'] == 13
+        assert resumed.abandon(task, 'Support must be repaired first')['attempts'] == 13
+    finally:
+        resumed.close()
+
+
+def test_completion_budget_separate_from_object_attempts_and_persisted(session):
+    session.c.max_task_attempts = None
+    session.bridge = lambda *args: {'verdict': 'rejected'}
+    for expected in (3, 2, 1):
+        result = session.final_review()
+        assert result['completion_repair_continuations_remaining'] == expected
+        assert not result['completion_repair_budget_exhausted']
+    session.close()
+    resumed = Session.open(session.output)
+    try:
+        assert resumed.completion_failures == 3
+        resumed.bridge = lambda *args: {'verdict': 'rejected'}
+        result = resumed.final_review()
+        assert result['completion_repair_budget_exhausted']
+        with pytest.raises(ValueError, match='Completion repair budget exhausted'):
+            resumed.begin_attempt(Work(task_id='new', object_ids=['new'], instruction='build'))
+        with pytest.raises(ValueError, match='Completion repair budget exhausted'):
+            resumed.final_review()
+    finally:
+        resumed.close()
+
+
+def test_wave_run_reviews_and_commits_without_supervisor_roundtrips(session, monkeypatch):
+    wave_fixture(session, monkeypatch)  # Installs immutable branch / merge fixtures.
+    from agen3d.multiagent.aha.contracts import Review
+    session.critic = lambda task, request, **kw: Review(candidate_revision=request['candidate_revision'],
+        verdict='pass', severity='routine', observations=['fixture'], defects=[], reviewed_images=['focus'])
+    result = session.build_wave(parallel_plan(), process=True)
+    assert all(row['status'] == 'committed' for row in result['results'].values())
+    assert set(session.results) == {'desk', 'chair'}
+
+
+def test_repair_packet_preserves_code_and_rejects_changed_candidate(session):
+    identity = build(session)
+    session.review(identity, review(session, identity, verdict='repair'))
+    task = Work(task_id='desk', object_ids=['desk'], instruction='build')
+    previous = session.previous_attempt(task)
+    assert previous['code'] and previous['feedback']['defects'] == ['Wrong extent']
+    Path(previous['scene']).write_bytes(b'tampered')
+    assert session.previous_attempt(task) is None

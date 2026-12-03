@@ -19,6 +19,8 @@ from PIL import Image
 from smallobj import align, boxes, evaluate, score
 from smallobj.export_blend import BLENDER
 
+from materials_views import OVERVIEW  # 整体图的机位，和材质版的整体图用同一套
+
 PROJ = Path(__file__).resolve().parents[2]
 ROOMS = ["42897538", "42898849", "42899617", "42899712", "42899729", "44358442"]
 ARMS = ["A0", "A1", "A2", "A5"]
@@ -114,7 +116,7 @@ def main():
             with tempfile.TemporaryDirectory() as tmp:
                 spec = {"views": [{"name": f"{arm}_{k}", "c2w": cams["frames"][i]["c2w"], "K": cams["frames"][i]["K"], "size_wh": cams["size_wh"]}
                                   for k, i in enumerate(idx)],
-                        "out_dir": tmp, "roles": roles, "overview": a.overview, "samples": a.samples}
+                        "out_dir": tmp, "roles": roles, "overview": a.overview, "samples": a.samples} | OVERVIEW.get(sid, {})
                 Path(tmp, "spec.json").write_text(json.dumps(spec))
                 cp = subprocess.run([str(BLENDER), "-b", str(run / "scene.blend"), "--python", str(Path(__file__).with_name("blender_paper_render.py")),
                                      "--", str(Path(tmp, "spec.json"))], capture_output=True, text=True)

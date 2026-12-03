@@ -5,7 +5,9 @@ a  四个尺寸档各一栏，四个组各一根条：实心是建对的比例�
 b  每个房间 50 cm 以下目标建对的比例，四个组各一根条；Checklist 的第二遍用菱形标在条上
 c  横轴：重建实例（或清单条目）里配上标注目标的比例；纵轴：50 cm 以下建对的个数。空心方块是清单的框不经 agent 直接打分，
    箭头指向拿到这份清单的 agent 那一遍；空心菱形是 Checklist 的第二遍（和 b 一样）
-用法：.runtime/venv/bin/python scripts/paper/make_charts.py   输出 paper/smallobj/figures/results.pdf
+另出一张附录用的容差曲线 tolerance.pdf：判据 D 的中心距离下限从 5 cm 到 30 cm，各组 50 cm 以下建对的个数
+（数来自 results/test_opus_6rooms/loss_analysis.json，scripts/paper/loss_analysis.py 写的）。
+用法：.runtime/venv/bin/python scripts/paper/make_charts.py   输出 paper/smallobj/figures/results.pdf、tolerance.pdf
 """
 import json
 from pathlib import Path
@@ -132,7 +134,40 @@ def tradeoff(fig, ax):
     return pts
 
 
+def tolerance():
+    f = FIG.parents[2] / "results" / "test_opus_6rooms" / "loss_analysis.json"
+    if not f.exists():
+        return
+    tol = json.loads(f.read_text())["tolerance"]
+    xs = [float(k.split()[0]) for k in tol["A5"]]
+    fig, ax = plt.subplots(figsize=(3.4, 2.3))
+    fig.subplots_adjust(left=0.15, right=0.70, top=0.95, bottom=0.19)
+    ax.axvline(10, color="#BBBBBB", lw=0.8, ls=(0, (3, 2)), zorder=1)
+    ax.text(10.6, 306, "used", fontsize=6.5, color="#767676", va="top")
+    series = [("checklist", "Checklist boxes,\nno agent", DARK["A5"], ":", "s", "white"), ("A5s1", "Checklist, 2nd run", DARK["A5"], "--", "D", "white"),
+              ("A5", "Checklist", DARK["A5"], "-", "o", FILL["A5"]), ("A2", "Inventory", DARK["A2"], "-", "o", FILL["A2"]),
+              ("A1", "All objects", DARK["A1"], "-", "o", FILL["A1"]), ("boxer", "Boxer boxes,\nno agent", DARK["A2"], ":", "s", "white"),
+              ("A0", "Baseline", DARK["A0"], "-", "o", FILL["A0"])]
+    ends = []
+    for key, name, colour, ls, marker, face in series:
+        ys = list(tol[key].values())
+        ax.plot(xs, ys, color=colour, lw=1.1, ls=ls, marker=marker, ms=3.4, mfc=face, mec=colour, mew=0.8, zorder=3)
+        ends.append([ys[-1], name, colour, key])
+    at = {"checklist": 296, "A5s1": 263, "A5": 240, "A2": 160, "A1": 134, "boxer": 103, "A0": 11}  # 右端组名的高度，手排开
+    for y, name, colour, key in ends:
+        ax.text(31.2, at[key], name, fontsize=6.5, color=colour, va="center", linespacing=0.95, fontweight="bold" if key == "A5" else "normal")
+    ax.set_xlim(3.5, 30.8)
+    ax.set_ylim(0, 310)
+    ax.set_xticks(xs, [f"{x:g}" for x in xs], fontsize=6.5)
+    ax.set_yticks([0, 100, 200, 300])
+    ax.set_xlabel("center tolerance floor (cm)")
+    ax.set_ylabel("correct < 50 cm (count)")
+    fig.savefig(FIG / "tolerance.pdf")
+    plt.close(fig)
+
+
 def main():
+    tolerance()
     fig = plt.figure(figsize=(5.5, 2.9))
     top = GridSpec(1, 5, figure=fig, left=0.085, right=0.995, top=0.88, bottom=0.59, wspace=0.16, width_ratios=[1, 1, 1, 1, 1.12])
     axes = by_size(fig, top)

@@ -3,7 +3,9 @@
 \section{Token accounting for the agent supervisor}
 \label{app:tokens}
 
-The runtime ledger records worker calls but not the supervising agent, which in AHA-driven-short accounted for 93.5\% of input tokens (26.0M of 27.8M). We therefore read the supervisor's own session log, which records the token usage of each model call, and grouped calls by the action that preceded them. A call that followed a \texttt{sleep} or an empty poll of a running command is counted as waiting. The grouping is heuristic; token counts are as recorded.
+The runtime ledger records worker calls but not the supervising agent, which in AHA-driven-short accounted for 93.4\% of input tokens (26.0M of 27.9M). We therefore read the supervisor's own session log, which records the token usage of each model call, and grouped calls by the action that preceded them. A call that followed a \texttt{sleep} or an empty poll of a running command is counted as waiting. The grouping is heuristic; token counts are as recorded.
+
+The original AHa-3D total includes context compaction and omits three external image reviews. Each inventory run counts the shared reference review once. Token records were missing for 3 of 98 short-wait, 1 of 67 long-wait and 10 of 80 auto runtime calls.
 
 \begin{table}[h]
 \centering
