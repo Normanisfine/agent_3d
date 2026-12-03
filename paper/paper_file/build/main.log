@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.8.30)  23 NOV 2026 17:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.8.30)  3 DEC 2026 17:18
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -240,6 +240,15 @@ Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1371.
 Package xcolor Info: Model `Gray' substituted by `gray' on input line 1372.
 Package xcolor Info: Model `wave' substituted by `hsb' on input line 1373.
 )
+(/usr/share/texlive/texmf-dist/tex/latex/enumitem/enumitem.sty
+Package: enumitem 2019/06/20 v3.9 Customized lists
+\labelindent=\skip56
+\enit@outerparindent=\dimen174
+\enit@toks=\toks27
+\enit@inbox=\box54
+\enit@count@id=\count283
+\enitdp@description=\count284
+)
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2024-01-20 v7.01h Hypertext links for LaTeX
 
@@ -284,11 +293,11 @@ Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 (/usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
 ))
-\c@section@level=\count283
+\c@section@level=\count285
 )
-\@linkdim=\dimen174
-\Hy@linkcounter=\count284
-\Hy@pagecounter=\count285
+\@linkdim=\dimen175
+\Hy@linkcounter=\count286
+\Hy@pagecounter=\count287
 
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2024-01-20 v7.01h Hyperref: PDFDocEncoding definition (HO)
@@ -298,7 +307,7 @@ Now handling font encoding PD1 ...
 (/usr/share/texlive/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
-\Hy@SavedSpaceFactor=\count286
+\Hy@SavedSpaceFactor=\count288
 
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2024-01-20 v7.01h Hyperref: PDF Unicode definition (HO)
@@ -312,14 +321,14 @@ Package hyperref Info: Plain pages OFF on input line 4194.
 Package hyperref Info: Backreferencing OFF on input line 4199.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4446.
-\c@Hy@tempcnt=\count287
+\c@Hy@tempcnt=\count289
 
 (/usr/share/texlive/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip17
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4784.
-\XeTeXLinkMargin=\dimen175
+\XeTeXLinkMargin=\dimen176
 
 (/usr/share/texlive/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
@@ -328,9 +337,9 @@ Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
 Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
 ))
-\Fld@menulength=\count288
-\Field@Width=\dimen176
-\Fld@charsize=\dimen177
+\Fld@menulength=\count290
+\Field@Width=\dimen177
+\Fld@charsize=\dimen178
 Package hyperref Info: Hyper figures OFF on input line 6063.
 Package hyperref Info: Link nesting OFF on input line 6068.
 Package hyperref Info: Hyper index ON on input line 6071.
@@ -343,9 +352,9 @@ Package hyperref Info: PDF/A mode OFF on input line 6093.
 Package: atbegshi-ltx 2021/01/10 v1.0c Emulation of the original atbegshi
 package with kernel methods
 )
-\Hy@abspage=\count289
-\c@Item=\count290
-\c@Hfootnote=\count291
+\Hy@abspage=\count291
+\c@Item=\count292
+\c@Hfootnote=\count293
 )
 Package hyperref Info: Driver (autodetected): hpdftex.
 
@@ -357,8 +366,8 @@ Package: atveryend-ltx 2020/08/19 v1.0a Emulation of the original atveryend pac
 kage
 with kernel methods
 )
-\Fld@listcount=\count292
-\c@bookmark@seq@number=\count293
+\Fld@listcount=\count294
+\c@bookmark@seq@number=\count295
 
 (/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
 Package: rerunfilecheck 2022-07-10 v1.10 Rerun checks for auxiliary files (HO)
@@ -369,34 +378,34 @@ Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 85.
 )
-\Hy@SectionHShift=\skip56
+\Hy@SectionHShift=\skip57
 )
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count294
-\l__pdf_internal_box=\box54
+\l__color_backend_stack_int=\count296
+\l__pdf_internal_box=\box55
 )
 (build/main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 28.
-LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 29.
+LaTeX Font Info:    ... okay on input line 29.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -464,19 +473,19 @@ LaTeX Font Info:    ... okay on input line 28.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Info: Redefining \microtypecontext on input line 28.
-Package microtype Info: Applying patch `item' on input line 28.
-Package microtype Info: Applying patch `toc' on input line 28.
-Package microtype Info: Applying patch `eqnum' on input line 28.
-Package microtype Info: Applying patch `footnote' on input line 28.
-Package microtype Info: Applying patch `verbatim' on input line 28.
+LaTeX Info: Redefining \microtypecontext on input line 29.
+Package microtype Info: Applying patch `item' on input line 29.
+Package microtype Info: Applying patch `toc' on input line 29.
+Package microtype Info: Applying patch `eqnum' on input line 29.
+Package microtype Info: Applying patch `footnote' on input line 29.
+Package microtype Info: Applying patch `verbatim' on input line 29.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 28.
+LaTeX Info: Redefining \showhyphens on input line 29.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -485,17 +494,17 @@ File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 )
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count295
-\scratchdimen=\dimen178
-\scratchbox=\box55
-\nofMPsegments=\count296
-\nofMParguments=\count297
-\everyMPshowfont=\toks27
-\MPscratchCnt=\count298
-\MPscratchDim=\dimen179
-\MPnumerator=\count299
-\makeMPintoPDFobject=\count300
-\everyMPtoPDFconversion=\toks28
+\scratchcounter=\count297
+\scratchdimen=\dimen179
+\scratchbox=\box56
+\nofMPsegments=\count298
+\nofMParguments=\count299
+\everyMPshowfont=\toks28
+\MPscratchCnt=\count300
+\MPscratchDim=\dimen180
+\MPnumerator=\count301
+\makeMPintoPDFobject=\count302
+\everyMPtoPDFconversion=\toks29
 ) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -505,7 +514,7 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring OFF on input line 28.
+Package hyperref Info: Link coloring OFF on input line 29.
 
 (build/main.out) (build/main.out)
 \@outlinefile=\write3
@@ -516,7 +525,7 @@ Package hyperref Info: Link coloring OFF on input line 28.
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 30.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 31.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -525,7 +534,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 30.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 31.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -533,13 +542,19 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+)
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 6
+0.
+
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
+File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 ) [1
 
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-di
 st/fonts/enc/dvips/base/8r.enc}] (./small-object-method.tex
-LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 9
-.
+LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 3
+3.
 
 (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
@@ -549,22 +564,25 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
  (./visual-evidence.tex
-<figures/system-pipeline.pdf, id=100, 401.74089pt x 308.21147pt>
+<figures/system-pipeline.pdf, id=109, 401.74089pt x 308.21147pt>
 File: figures/system-pipeline.pdf Graphic file (type pdf)
 <use figures/system-pipeline.pdf>
 Package pdftex.def Info: figures/system-pipeline.pdf  used on input line 3.
 (pdftex.def)             Requested size: 397.48499pt x 304.96098pt.
-) [2] [3 <./figures/system-pipeline.pdf>]) (./architecture.tex
+[2])
+Underfull \vbox (badness 1655) has occurred while \output is active []
+
+ [3 <./figures/system-pipeline.pdf>]) (./architecture.tex
 
 pdfTeX warning: pdflatex (file ./figures/parallelism.pdf): PDF inclusion: found
  PDF version <1.7>, but at most version <1.5> allowed
-<figures/parallelism.pdf, id=251, 1043.9pt x 537.00626pt>
+<figures/parallelism.pdf, id=255, 1043.9pt x 537.00626pt>
 File: figures/parallelism.pdf Graphic file (type pdf)
 <use figures/parallelism.pdf>
-Package pdftex.def Info: figures/parallelism.pdf  used on input line 14.
-(pdftex.def)             Requested size: 310.0378pt x 159.48889pt.
-) [4 <./figures/parallelism.pdf>] (./reconstruction.tex
-<figures/small-object-results.pdf, id=276, 397.485pt x 209.58301pt>
+Package pdftex.def Info: figures/parallelism.pdf  used on input line 22.
+(pdftex.def)             Requested size: 278.23827pt x 143.13358pt.
+[4 <./figures/parallelism.pdf>]) (./reconstruction.tex
+<figures/small-object-results.pdf, id=282, 397.485pt x 209.58301pt>
 File: figures/small-object-results.pdf Graphic file (type pdf)
 <use figures/small-object-results.pdf>
 Package pdftex.def Info: figures/small-object-results.pdf  used on input line 5
@@ -580,439 +598,420 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `phv' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-<figures/panels/42897538_frame.jpg, id=282, 803.0pt x 602.25pt>
-File: figures/panels/42897538_frame.jpg Graphic file (type jpg)
-<use figures/panels/42897538_frame.jpg>
-Package pdftex.def Info: figures/panels/42897538_frame.jpg  used on input line 
-47.
-(pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42897538_A0.jpg, id=283, 803.0pt x 602.25pt>
-File: figures/panels/42897538_A0.jpg Graphic file (type jpg)
-<use figures/panels/42897538_A0.jpg>
-Package pdftex.def Info: figures/panels/42897538_A0.jpg  used on input line 47.
-
-(pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42897538_A1.jpg, id=284, 803.0pt x 602.25pt>
-File: figures/panels/42897538_A1.jpg Graphic file (type jpg)
-<use figures/panels/42897538_A1.jpg>
-Package pdftex.def Info: figures/panels/42897538_A1.jpg  used on input line 47.
-
-(pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42897538_A2.jpg, id=285, 803.0pt x 602.25pt>
-File: figures/panels/42897538_A2.jpg Graphic file (type jpg)
-<use figures/panels/42897538_A2.jpg>
-Package pdftex.def Info: figures/panels/42897538_A2.jpg  used on input line 47.
-
-(pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42897538_A5.jpg, id=286, 803.0pt x 602.25pt>
-File: figures/panels/42897538_A5.jpg Graphic file (type jpg)
-<use figures/panels/42897538_A5.jpg>
-Package pdftex.def Info: figures/panels/42897538_A5.jpg  used on input line 47.
-
-(pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42897538_MAT.jpg, id=287, 803.0pt x 602.25pt>
-File: figures/panels/42897538_MAT.jpg Graphic file (type jpg)
-<use figures/panels/42897538_MAT.jpg>
-Package pdftex.def Info: figures/panels/42897538_MAT.jpg  used on input line 47
-.
-(pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42898849_frame.jpg, id=288, 803.0pt x 602.25pt>
+<figures/panels/42898849_frame.jpg, id=287, 803.0pt x 602.25pt>
 File: figures/panels/42898849_frame.jpg Graphic file (type jpg)
 <use figures/panels/42898849_frame.jpg>
 Package pdftex.def Info: figures/panels/42898849_frame.jpg  used on input line 
-48.
+47.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42898849_A0.jpg, id=289, 803.0pt x 602.25pt>
+<figures/panels/42898849_A0.jpg, id=288, 803.0pt x 602.25pt>
 File: figures/panels/42898849_A0.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A0.jpg>
-Package pdftex.def Info: figures/panels/42898849_A0.jpg  used on input line 48.
+Package pdftex.def Info: figures/panels/42898849_A0.jpg  used on input line 47.
 
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42898849_A1.jpg, id=290, 803.0pt x 602.25pt>
+<figures/panels/42898849_A1.jpg, id=289, 803.0pt x 602.25pt>
 File: figures/panels/42898849_A1.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A1.jpg>
-Package pdftex.def Info: figures/panels/42898849_A1.jpg  used on input line 48.
+Package pdftex.def Info: figures/panels/42898849_A1.jpg  used on input line 47.
 
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42898849_A2.jpg, id=291, 803.0pt x 602.25pt>
+<figures/panels/42898849_A2.jpg, id=290, 803.0pt x 602.25pt>
 File: figures/panels/42898849_A2.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A2.jpg>
-Package pdftex.def Info: figures/panels/42898849_A2.jpg  used on input line 48.
+Package pdftex.def Info: figures/panels/42898849_A2.jpg  used on input line 47.
 
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42898849_A5.jpg, id=292, 803.0pt x 602.25pt>
+<figures/panels/42898849_A5.jpg, id=291, 803.0pt x 602.25pt>
 File: figures/panels/42898849_A5.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A5.jpg>
-Package pdftex.def Info: figures/panels/42898849_A5.jpg  used on input line 48.
+Package pdftex.def Info: figures/panels/42898849_A5.jpg  used on input line 47.
 
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42898849_MAT.jpg, id=293, 803.0pt x 602.25pt>
+<figures/panels/42898849_MAT.jpg, id=292, 803.0pt x 602.25pt>
 File: figures/panels/42898849_MAT.jpg Graphic file (type jpg)
 <use figures/panels/42898849_MAT.jpg>
-Package pdftex.def Info: figures/panels/42898849_MAT.jpg  used on input line 48
+Package pdftex.def Info: figures/panels/42898849_MAT.jpg  used on input line 47
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442d_frame.jpg, id=294, 803.0pt x 602.25pt>
+<figures/panels/44358442d_frame.jpg, id=293, 803.0pt x 602.25pt>
 File: figures/panels/44358442d_frame.jpg Graphic file (type jpg)
 <use figures/panels/44358442d_frame.jpg>
 Package pdftex.def Info: figures/panels/44358442d_frame.jpg  used on input line
- 49.
+ 48.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442d_A0.jpg, id=295, 803.0pt x 602.25pt>
+<figures/panels/44358442d_A0.jpg, id=294, 803.0pt x 602.25pt>
 File: figures/panels/44358442d_A0.jpg Graphic file (type jpg)
 <use figures/panels/44358442d_A0.jpg>
-Package pdftex.def Info: figures/panels/44358442d_A0.jpg  used on input line 49
+Package pdftex.def Info: figures/panels/44358442d_A0.jpg  used on input line 48
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442d_A1.jpg, id=296, 803.0pt x 602.25pt>
+<figures/panels/44358442d_A1.jpg, id=295, 803.0pt x 602.25pt>
 File: figures/panels/44358442d_A1.jpg Graphic file (type jpg)
 <use figures/panels/44358442d_A1.jpg>
-Package pdftex.def Info: figures/panels/44358442d_A1.jpg  used on input line 49
+Package pdftex.def Info: figures/panels/44358442d_A1.jpg  used on input line 48
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442d_A2.jpg, id=297, 803.0pt x 602.25pt>
+<figures/panels/44358442d_A2.jpg, id=296, 803.0pt x 602.25pt>
 File: figures/panels/44358442d_A2.jpg Graphic file (type jpg)
 <use figures/panels/44358442d_A2.jpg>
-Package pdftex.def Info: figures/panels/44358442d_A2.jpg  used on input line 49
+Package pdftex.def Info: figures/panels/44358442d_A2.jpg  used on input line 48
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442d_A5.jpg, id=298, 803.0pt x 602.25pt>
+<figures/panels/44358442d_A5.jpg, id=297, 803.0pt x 602.25pt>
 File: figures/panels/44358442d_A5.jpg Graphic file (type jpg)
 <use figures/panels/44358442d_A5.jpg>
-Package pdftex.def Info: figures/panels/44358442d_A5.jpg  used on input line 49
+Package pdftex.def Info: figures/panels/44358442d_A5.jpg  used on input line 48
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442d_MAT.jpg, id=299, 803.0pt x 602.25pt>
+<figures/panels/44358442d_MAT.jpg, id=298, 803.0pt x 602.25pt>
 File: figures/panels/44358442d_MAT.jpg Graphic file (type jpg)
 <use figures/panels/44358442d_MAT.jpg>
 Package pdftex.def Info: figures/panels/44358442d_MAT.jpg  used on input line 4
-9.
+8.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
- [5 <./figures/small-object-results.pdf>]) (./systems-results.tex
+ [5]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [6 <./figures/panels/42897538_frame.jpg> <./figures/panels/42897538_A0.jpg> <.
-/figures/panels/42897538_A1.jpg> <./figures/panels/42897538_A2.jpg> <./figures/
-panels/42897538_A5.jpg> <./figures/panels/42897538_MAT.jpg> <./figures/panels/4
-2898849_frame.jpg> <./figures/panels/42898849_A0.jpg> <./figures/panels/4289884
-9_A1.jpg> <./figures/panels/42898849_A2.jpg> <./figures/panels/42898849_A5.jpg>
- <./figures/panels/42898849_MAT.jpg> <./figures/panels/44358442d_frame.jpg> <./
-figures/panels/44358442d_A0.jpg> <./figures/panels/44358442d_A1.jpg> <./figures
-/panels/44358442d_A2.jpg> <./figures/panels/44358442d_A5.jpg> <./figures/panels
-/44358442d_MAT.jpg>]
-<figures/experimental-settings.pdf, id=357, 503.61952pt x 101.67586pt>
-File: figures/experimental-settings.pdf Graphic file (type pdf)
-<use figures/experimental-settings.pdf>
-Package pdftex.def Info: figures/experimental-settings.pdf  used on input line 
-51.
-(pdftex.def)             Requested size: 397.48499pt x 80.25166pt.
-) (./cost-results.tex [7 <./figures/experimental-settings.pdf>])
-[8] (build/main.bbl [9
+ [6 <./figures/small-object-results.pdf> <./figures/panels/42898849_frame.jpg> 
+<./figures/panels/42898849_A0.jpg> <./figures/panels/42898849_A1.jpg> <./figure
+s/panels/42898849_A2.jpg> <./figures/panels/42898849_A5.jpg> <./figures/panels/
+42898849_MAT.jpg> <./figures/panels/44358442d_frame.jpg> <./figures/panels/4435
+8442d_A0.jpg> <./figures/panels/44358442d_A1.jpg> <./figures/panels/44358442d_A
+2.jpg> <./figures/panels/44358442d_A5.jpg> <./figures/panels/44358442d_MAT.jpg>
+])
+(./systems-results.tex [7]) [8] (build/main.bbl [9
 
-]) [10] (./appendix-small-objects.tex [11
+]) [10]
+(./appendix-small-objects.tex [11
 
 ]
+<figures/small-object-tolerance.pdf, id=443, 245.718pt x 166.22101pt>
+File: figures/small-object-tolerance.pdf Graphic file (type pdf)
+<use figures/small-object-tolerance.pdf>
+Package pdftex.def Info: figures/small-object-tolerance.pdf  used on input line
+ 193.
+(pdftex.def)             Requested size: 246.43874pt x 166.7177pt.
+ [12]
+<figures/panels/42897538_frame.jpg, id=457, 803.0pt x 602.25pt>
 File: figures/panels/42897538_frame.jpg Graphic file (type jpg)
 <use figures/panels/42897538_frame.jpg>
 Package pdftex.def Info: figures/panels/42897538_frame.jpg  used on input line 
-157.
+247.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
+<figures/panels/42897538_A0.jpg, id=458, 803.0pt x 602.25pt>
 File: figures/panels/42897538_A0.jpg Graphic file (type jpg)
 <use figures/panels/42897538_A0.jpg>
-Package pdftex.def Info: figures/panels/42897538_A0.jpg  used on input line 157
+Package pdftex.def Info: figures/panels/42897538_A0.jpg  used on input line 247
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
+<figures/panels/42897538_A1.jpg, id=459, 803.0pt x 602.25pt>
 File: figures/panels/42897538_A1.jpg Graphic file (type jpg)
 <use figures/panels/42897538_A1.jpg>
-Package pdftex.def Info: figures/panels/42897538_A1.jpg  used on input line 157
+Package pdftex.def Info: figures/panels/42897538_A1.jpg  used on input line 247
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
+<figures/panels/42897538_A2.jpg, id=460, 803.0pt x 602.25pt>
 File: figures/panels/42897538_A2.jpg Graphic file (type jpg)
 <use figures/panels/42897538_A2.jpg>
-Package pdftex.def Info: figures/panels/42897538_A2.jpg  used on input line 157
+Package pdftex.def Info: figures/panels/42897538_A2.jpg  used on input line 247
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
+<figures/panels/42897538_A5.jpg, id=461, 803.0pt x 602.25pt>
 File: figures/panels/42897538_A5.jpg Graphic file (type jpg)
 <use figures/panels/42897538_A5.jpg>
-Package pdftex.def Info: figures/panels/42897538_A5.jpg  used on input line 157
+Package pdftex.def Info: figures/panels/42897538_A5.jpg  used on input line 247
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
+<figures/panels/42897538_MAT.jpg, id=462, 803.0pt x 602.25pt>
 File: figures/panels/42897538_MAT.jpg Graphic file (type jpg)
 <use figures/panels/42897538_MAT.jpg>
-Package pdftex.def Info: figures/panels/42897538_MAT.jpg  used on input line 15
+Package pdftex.def Info: figures/panels/42897538_MAT.jpg  used on input line 24
 7.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
 File: figures/panels/42898849_frame.jpg Graphic file (type jpg)
 <use figures/panels/42898849_frame.jpg>
 Package pdftex.def Info: figures/panels/42898849_frame.jpg  used on input line 
-158.
+248.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
 File: figures/panels/42898849_A0.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A0.jpg>
-Package pdftex.def Info: figures/panels/42898849_A0.jpg  used on input line 158
+Package pdftex.def Info: figures/panels/42898849_A0.jpg  used on input line 248
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
 File: figures/panels/42898849_A1.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A1.jpg>
-Package pdftex.def Info: figures/panels/42898849_A1.jpg  used on input line 158
+Package pdftex.def Info: figures/panels/42898849_A1.jpg  used on input line 248
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
 File: figures/panels/42898849_A2.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A2.jpg>
-Package pdftex.def Info: figures/panels/42898849_A2.jpg  used on input line 158
+Package pdftex.def Info: figures/panels/42898849_A2.jpg  used on input line 248
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
 File: figures/panels/42898849_A5.jpg Graphic file (type jpg)
 <use figures/panels/42898849_A5.jpg>
-Package pdftex.def Info: figures/panels/42898849_A5.jpg  used on input line 158
+Package pdftex.def Info: figures/panels/42898849_A5.jpg  used on input line 248
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
 File: figures/panels/42898849_MAT.jpg Graphic file (type jpg)
 <use figures/panels/42898849_MAT.jpg>
-Package pdftex.def Info: figures/panels/42898849_MAT.jpg  used on input line 15
+Package pdftex.def Info: figures/panels/42898849_MAT.jpg  used on input line 24
 8.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899617_frame.jpg, id=440, 803.0pt x 602.25pt>
+<figures/panels/42899617_frame.jpg, id=463, 803.0pt x 602.25pt>
 File: figures/panels/42899617_frame.jpg Graphic file (type jpg)
 <use figures/panels/42899617_frame.jpg>
 Package pdftex.def Info: figures/panels/42899617_frame.jpg  used on input line 
-159.
+249.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899617_A0.jpg, id=441, 803.0pt x 602.25pt>
+<figures/panels/42899617_A0.jpg, id=464, 803.0pt x 602.25pt>
 File: figures/panels/42899617_A0.jpg Graphic file (type jpg)
 <use figures/panels/42899617_A0.jpg>
-Package pdftex.def Info: figures/panels/42899617_A0.jpg  used on input line 159
+Package pdftex.def Info: figures/panels/42899617_A0.jpg  used on input line 249
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899617_A1.jpg, id=442, 803.0pt x 602.25pt>
+<figures/panels/42899617_A1.jpg, id=465, 803.0pt x 602.25pt>
 File: figures/panels/42899617_A1.jpg Graphic file (type jpg)
 <use figures/panels/42899617_A1.jpg>
-Package pdftex.def Info: figures/panels/42899617_A1.jpg  used on input line 159
+Package pdftex.def Info: figures/panels/42899617_A1.jpg  used on input line 249
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899617_A2.jpg, id=443, 803.0pt x 602.25pt>
+<figures/panels/42899617_A2.jpg, id=466, 803.0pt x 602.25pt>
 File: figures/panels/42899617_A2.jpg Graphic file (type jpg)
 <use figures/panels/42899617_A2.jpg>
-Package pdftex.def Info: figures/panels/42899617_A2.jpg  used on input line 159
+Package pdftex.def Info: figures/panels/42899617_A2.jpg  used on input line 249
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899617_A5.jpg, id=444, 803.0pt x 602.25pt>
+<figures/panels/42899617_A5.jpg, id=467, 803.0pt x 602.25pt>
 File: figures/panels/42899617_A5.jpg Graphic file (type jpg)
 <use figures/panels/42899617_A5.jpg>
-Package pdftex.def Info: figures/panels/42899617_A5.jpg  used on input line 159
+Package pdftex.def Info: figures/panels/42899617_A5.jpg  used on input line 249
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899617_MAT.jpg, id=445, 803.0pt x 602.25pt>
+<figures/panels/42899617_MAT.jpg, id=468, 803.0pt x 602.25pt>
 File: figures/panels/42899617_MAT.jpg Graphic file (type jpg)
 <use figures/panels/42899617_MAT.jpg>
-Package pdftex.def Info: figures/panels/42899617_MAT.jpg  used on input line 15
+Package pdftex.def Info: figures/panels/42899617_MAT.jpg  used on input line 24
 9.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899712_frame.jpg, id=446, 803.0pt x 602.25pt>
+<figures/panels/42899712_frame.jpg, id=469, 803.0pt x 602.25pt>
 File: figures/panels/42899712_frame.jpg Graphic file (type jpg)
 <use figures/panels/42899712_frame.jpg>
 Package pdftex.def Info: figures/panels/42899712_frame.jpg  used on input line 
-160.
+250.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899712_A0.jpg, id=447, 803.0pt x 602.25pt>
+<figures/panels/42899712_A0.jpg, id=470, 803.0pt x 602.25pt>
 File: figures/panels/42899712_A0.jpg Graphic file (type jpg)
 <use figures/panels/42899712_A0.jpg>
-Package pdftex.def Info: figures/panels/42899712_A0.jpg  used on input line 160
+Package pdftex.def Info: figures/panels/42899712_A0.jpg  used on input line 250
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899712_A1.jpg, id=448, 803.0pt x 602.25pt>
+<figures/panels/42899712_A1.jpg, id=471, 803.0pt x 602.25pt>
 File: figures/panels/42899712_A1.jpg Graphic file (type jpg)
 <use figures/panels/42899712_A1.jpg>
-Package pdftex.def Info: figures/panels/42899712_A1.jpg  used on input line 160
+Package pdftex.def Info: figures/panels/42899712_A1.jpg  used on input line 250
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899712_A2.jpg, id=449, 803.0pt x 602.25pt>
+<figures/panels/42899712_A2.jpg, id=472, 803.0pt x 602.25pt>
 File: figures/panels/42899712_A2.jpg Graphic file (type jpg)
 <use figures/panels/42899712_A2.jpg>
-Package pdftex.def Info: figures/panels/42899712_A2.jpg  used on input line 160
+Package pdftex.def Info: figures/panels/42899712_A2.jpg  used on input line 250
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899712_A5.jpg, id=450, 803.0pt x 602.25pt>
+<figures/panels/42899712_A5.jpg, id=473, 803.0pt x 602.25pt>
 File: figures/panels/42899712_A5.jpg Graphic file (type jpg)
 <use figures/panels/42899712_A5.jpg>
-Package pdftex.def Info: figures/panels/42899712_A5.jpg  used on input line 160
+Package pdftex.def Info: figures/panels/42899712_A5.jpg  used on input line 250
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899712_MAT.jpg, id=451, 803.0pt x 602.25pt>
+<figures/panels/42899712_MAT.jpg, id=474, 803.0pt x 602.25pt>
 File: figures/panels/42899712_MAT.jpg Graphic file (type jpg)
 <use figures/panels/42899712_MAT.jpg>
-Package pdftex.def Info: figures/panels/42899712_MAT.jpg  used on input line 16
+Package pdftex.def Info: figures/panels/42899712_MAT.jpg  used on input line 25
 0.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899729_frame.jpg, id=452, 803.0pt x 602.25pt>
+<figures/panels/42899729_frame.jpg, id=475, 803.0pt x 602.25pt>
 File: figures/panels/42899729_frame.jpg Graphic file (type jpg)
 <use figures/panels/42899729_frame.jpg>
 Package pdftex.def Info: figures/panels/42899729_frame.jpg  used on input line 
-161.
+251.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899729_A0.jpg, id=453, 803.0pt x 602.25pt>
+<figures/panels/42899729_A0.jpg, id=476, 803.0pt x 602.25pt>
 File: figures/panels/42899729_A0.jpg Graphic file (type jpg)
 <use figures/panels/42899729_A0.jpg>
-Package pdftex.def Info: figures/panels/42899729_A0.jpg  used on input line 161
+Package pdftex.def Info: figures/panels/42899729_A0.jpg  used on input line 251
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899729_A1.jpg, id=454, 803.0pt x 602.25pt>
+<figures/panels/42899729_A1.jpg, id=477, 803.0pt x 602.25pt>
 File: figures/panels/42899729_A1.jpg Graphic file (type jpg)
 <use figures/panels/42899729_A1.jpg>
-Package pdftex.def Info: figures/panels/42899729_A1.jpg  used on input line 161
+Package pdftex.def Info: figures/panels/42899729_A1.jpg  used on input line 251
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899729_A2.jpg, id=455, 803.0pt x 602.25pt>
+<figures/panels/42899729_A2.jpg, id=478, 803.0pt x 602.25pt>
 File: figures/panels/42899729_A2.jpg Graphic file (type jpg)
 <use figures/panels/42899729_A2.jpg>
-Package pdftex.def Info: figures/panels/42899729_A2.jpg  used on input line 161
+Package pdftex.def Info: figures/panels/42899729_A2.jpg  used on input line 251
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899729_A5.jpg, id=456, 803.0pt x 602.25pt>
+<figures/panels/42899729_A5.jpg, id=479, 803.0pt x 602.25pt>
 File: figures/panels/42899729_A5.jpg Graphic file (type jpg)
 <use figures/panels/42899729_A5.jpg>
-Package pdftex.def Info: figures/panels/42899729_A5.jpg  used on input line 161
+Package pdftex.def Info: figures/panels/42899729_A5.jpg  used on input line 251
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42899729_MAT.jpg, id=457, 803.0pt x 602.25pt>
+<figures/panels/42899729_MAT.jpg, id=480, 803.0pt x 602.25pt>
 File: figures/panels/42899729_MAT.jpg Graphic file (type jpg)
 <use figures/panels/42899729_MAT.jpg>
-Package pdftex.def Info: figures/panels/42899729_MAT.jpg  used on input line 16
+Package pdftex.def Info: figures/panels/42899729_MAT.jpg  used on input line 25
 1.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442_frame.jpg, id=458, 803.0pt x 602.25pt>
+<figures/panels/44358442_frame.jpg, id=481, 803.0pt x 602.25pt>
 File: figures/panels/44358442_frame.jpg Graphic file (type jpg)
 <use figures/panels/44358442_frame.jpg>
 Package pdftex.def Info: figures/panels/44358442_frame.jpg  used on input line 
-162.
+252.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442_A0.jpg, id=459, 803.0pt x 602.25pt>
+<figures/panels/44358442_A0.jpg, id=482, 803.0pt x 602.25pt>
 File: figures/panels/44358442_A0.jpg Graphic file (type jpg)
 <use figures/panels/44358442_A0.jpg>
-Package pdftex.def Info: figures/panels/44358442_A0.jpg  used on input line 162
+Package pdftex.def Info: figures/panels/44358442_A0.jpg  used on input line 252
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442_A1.jpg, id=460, 803.0pt x 602.25pt>
+<figures/panels/44358442_A1.jpg, id=483, 803.0pt x 602.25pt>
 File: figures/panels/44358442_A1.jpg Graphic file (type jpg)
 <use figures/panels/44358442_A1.jpg>
-Package pdftex.def Info: figures/panels/44358442_A1.jpg  used on input line 162
+Package pdftex.def Info: figures/panels/44358442_A1.jpg  used on input line 252
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442_A2.jpg, id=461, 803.0pt x 602.25pt>
+<figures/panels/44358442_A2.jpg, id=484, 803.0pt x 602.25pt>
 File: figures/panels/44358442_A2.jpg Graphic file (type jpg)
 <use figures/panels/44358442_A2.jpg>
-Package pdftex.def Info: figures/panels/44358442_A2.jpg  used on input line 162
+Package pdftex.def Info: figures/panels/44358442_A2.jpg  used on input line 252
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442_A5.jpg, id=462, 803.0pt x 602.25pt>
+<figures/panels/44358442_A5.jpg, id=485, 803.0pt x 602.25pt>
 File: figures/panels/44358442_A5.jpg Graphic file (type jpg)
 <use figures/panels/44358442_A5.jpg>
-Package pdftex.def Info: figures/panels/44358442_A5.jpg  used on input line 162
+Package pdftex.def Info: figures/panels/44358442_A5.jpg  used on input line 252
 .
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/44358442_MAT.jpg, id=463, 803.0pt x 602.25pt>
+<figures/panels/44358442_MAT.jpg, id=486, 803.0pt x 602.25pt>
 File: figures/panels/44358442_MAT.jpg Graphic file (type jpg)
 <use figures/panels/44358442_MAT.jpg>
-Package pdftex.def Info: figures/panels/44358442_MAT.jpg  used on input line 16
+Package pdftex.def Info: figures/panels/44358442_MAT.jpg  used on input line 25
 2.
 (pdftex.def)             Requested size: 62.40422pt x 46.80254pt.
-<figures/panels/42897538_MAT_ov.jpg, id=468, 1003.75pt x 752.8125pt>
+<figures/panels/42897538_MAT_ov.jpg, id=491, 1003.75pt x 752.8125pt>
 File: figures/panels/42897538_MAT_ov.jpg Graphic file (type jpg)
 <use figures/panels/42897538_MAT_ov.jpg>
 Package pdftex.def Info: figures/panels/42897538_MAT_ov.jpg  used on input line
- 177.
+ 267.
 (pdftex.def)             Requested size: 186.81842pt x 140.10667pt.
-<figures/panels/42898849_MAT_ov.jpg, id=469, 1003.75pt x 752.8125pt>
+<figures/panels/42898849_MAT_ov.jpg, id=492, 1003.75pt x 752.8125pt>
 File: figures/panels/42898849_MAT_ov.jpg Graphic file (type jpg)
 <use figures/panels/42898849_MAT_ov.jpg>
 Package pdftex.def Info: figures/panels/42898849_MAT_ov.jpg  used on input line
- 177.
+ 267.
 (pdftex.def)             Requested size: 186.81842pt x 140.10667pt.
-<figures/panels/42899617_MAT_ov.jpg, id=470, 1003.75pt x 752.8125pt>
+<figures/panels/42899617_MAT_ov.jpg, id=493, 1003.75pt x 752.8125pt>
 File: figures/panels/42899617_MAT_ov.jpg Graphic file (type jpg)
 <use figures/panels/42899617_MAT_ov.jpg>
 Package pdftex.def Info: figures/panels/42899617_MAT_ov.jpg  used on input line
- 179.
+ 269.
 (pdftex.def)             Requested size: 186.81842pt x 140.10667pt.
-<figures/panels/42899712_MAT_ov.jpg, id=471, 1003.75pt x 752.8125pt>
+<figures/panels/42899712_MAT_ov.jpg, id=494, 1003.75pt x 752.8125pt>
 File: figures/panels/42899712_MAT_ov.jpg Graphic file (type jpg)
 <use figures/panels/42899712_MAT_ov.jpg>
 Package pdftex.def Info: figures/panels/42899712_MAT_ov.jpg  used on input line
- 179.
+ 269.
 (pdftex.def)             Requested size: 186.81842pt x 140.10667pt.
-<figures/panels/42899729_MAT_ov.jpg, id=472, 1003.75pt x 752.8125pt>
+<figures/panels/42899729_MAT_ov.jpg, id=495, 1003.75pt x 752.8125pt>
 File: figures/panels/42899729_MAT_ov.jpg Graphic file (type jpg)
 <use figures/panels/42899729_MAT_ov.jpg>
 Package pdftex.def Info: figures/panels/42899729_MAT_ov.jpg  used on input line
- 181.
+ 271.
 (pdftex.def)             Requested size: 186.81842pt x 140.10667pt.
-<figures/panels/44358442_MAT_ov.jpg, id=473, 1003.75pt x 752.8125pt>
+<figures/panels/44358442_MAT_ov.jpg, id=496, 1003.75pt x 752.8125pt>
 File: figures/panels/44358442_MAT_ov.jpg Graphic file (type jpg)
 <use figures/panels/44358442_MAT_ov.jpg>
 Package pdftex.def Info: figures/panels/44358442_MAT_ov.jpg  used on input line
- 181.
+ 271.
 (pdftex.def)             Requested size: 186.81842pt x 140.10667pt.
-) [12] [13 <./figures/panels/42899617_frame.jpg> <./figures/panels/42899617_A0.
-jpg> <./figures/panels/42899617_A1.jpg> <./figures/panels/42899617_A2.jpg> <./f
-igures/panels/42899617_A5.jpg> <./figures/panels/42899617_MAT.jpg> <./figures/p
-anels/42899712_frame.jpg> <./figures/panels/42899712_A0.jpg> <./figures/panels/
-42899712_A1.jpg> <./figures/panels/42899712_A2.jpg> <./figures/panels/42899712_
-A5.jpg> <./figures/panels/42899712_MAT.jpg> <./figures/panels/42899729_frame.jp
-g> <./figures/panels/42899729_A0.jpg> <./figures/panels/42899729_A1.jpg> <./fig
-ures/panels/42899729_A2.jpg> <./figures/panels/42899729_A5.jpg> <./figures/pane
-ls/42899729_MAT.jpg> <./figures/panels/44358442_frame.jpg> <./figures/panels/44
-358442_A0.jpg> <./figures/panels/44358442_A1.jpg> <./figures/panels/44358442_A2
-.jpg> <./figures/panels/44358442_A5.jpg> <./figures/panels/44358442_MAT.jpg>] [
-14 <./figures/panels/42897538_MAT_ov.jpg> <./figures/panels/42898849_MAT_ov.jpg
-> <./figures/panels/42899617_MAT_ov.jpg> <./figures/panels/42899712_MAT_ov.jpg>
- <./figures/panels/42899729_MAT_ov.jpg> <./figures/panels/44358442_MAT_ov.jpg>]
-
-(./completion.tex) (./physics-results.tex
-<figures/ca1m-coffee-physics.pdf, id=493, 424.46912pt x 261.48656pt>
+)
+<figures/experimental-settings.pdf, id=497, 503.61952pt x 101.67586pt>
+File: figures/experimental-settings.pdf Graphic file (type pdf)
+<use figures/experimental-settings.pdf>
+Package pdftex.def Info: figures/experimental-settings.pdf  used on input line 
+164.
+(pdftex.def)             Requested size: 397.48499pt x 80.25166pt.
+ [13 <./figures/small-object-tolerance.pdf>] [14 <./figures/panels/42897538_fra
+me.jpg> <./figures/panels/42897538_A0.jpg> <./figures/panels/42897538_A1.jpg> <
+./figures/panels/42897538_A2.jpg> <./figures/panels/42897538_A5.jpg> <./figures
+/panels/42897538_MAT.jpg> <./figures/panels/42899617_frame.jpg> <./figures/pane
+ls/42899617_A0.jpg> <./figures/panels/42899617_A1.jpg> <./figures/panels/428996
+17_A2.jpg> <./figures/panels/42899617_A5.jpg> <./figures/panels/42899617_MAT.jp
+g> <./figures/panels/42899712_frame.jpg> <./figures/panels/42899712_A0.jpg> <./
+figures/panels/42899712_A1.jpg> <./figures/panels/42899712_A2.jpg> <./figures/p
+anels/42899712_A5.jpg> <./figures/panels/42899712_MAT.jpg> <./figures/panels/42
+899729_frame.jpg> <./figures/panels/42899729_A0.jpg> <./figures/panels/42899729
+_A1.jpg> <./figures/panels/42899729_A2.jpg> <./figures/panels/42899729_A5.jpg> 
+<./figures/panels/42899729_MAT.jpg> <./figures/panels/44358442_frame.jpg> <./fi
+gures/panels/44358442_A0.jpg> <./figures/panels/44358442_A1.jpg> <./figures/pan
+els/44358442_A2.jpg> <./figures/panels/44358442_A5.jpg> <./figures/panels/44358
+442_MAT.jpg>] [15 <./figures/panels/42897538_MAT_ov.jpg> <./figures/panels/4289
+8849_MAT_ov.jpg> <./figures/panels/42899617_MAT_ov.jpg> <./figures/panels/42899
+712_MAT_ov.jpg> <./figures/panels/42899729_MAT_ov.jpg> <./figures/panels/443584
+42_MAT_ov.jpg> <./figures/experimental-settings.pdf>] (./completion.tex) (./phy
+sics-results.tex
+<figures/ca1m-coffee-physics.pdf, id=561, 424.46912pt x 261.48656pt>
 File: figures/ca1m-coffee-physics.pdf Graphic file (type pdf)
 <use figures/ca1m-coffee-physics.pdf>
 Package pdftex.def Info: figures/ca1m-coffee-physics.pdf  used on input line 20
 .
 (pdftex.def)             Requested size: 369.65811pt x 227.73483pt.
-) [15
+) [16
 
- <./figures/ca1m-coffee-physics.pdf>] (build/main.aux)
+ <./figures/ca1m-coffee-physics.pdf>] (./appendix-token-accounting.tex [17
+
+]) [18] (build/main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: D79F58CF744A171DA8E7859373179F5D;2807.
+(rerunfilecheck)             Checksum: 7D292EA55D0DC8429467C4620DB64305;2978.
  ) 
 Here is how much of TeX's memory you used:
- 13845 strings out of 476182
- 220957 string characters out of 5795595
- 1952975 words of memory out of 5000000
- 35307 multiletter control sequences out of 15000+600000
- 606094 words of font info for 239 fonts, out of 8000000 for 9000
+ 14289 strings out of 476182
+ 228360 string characters out of 5795595
+ 1948975 words of memory out of 5000000
+ 35679 multiletter control sequences out of 15000+600000
+ 608757 words of font info for 271 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,13n,79p,1471b,565s stack positions out of 10000i,1000n,20000p,200000b,200000s
- </tmp/texfonts/pk/ljfour/jknappen/ec/ectt1000.600pk></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist
-/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts
-/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/
-public/amsfonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
-amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
-s/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr
-9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb>
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/s
-hare/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/te
-xlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texmf/fon
-ts/type1/public/lm/lmtt8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/hel
-vetic/uhvb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/helvetic/uhvr8a
-.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/helvetic/uhvro8a.pfb></usr/
-share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/t
-exmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts
-/type1/urw/times/utmri8a.pfb>
-Output written on build/main.pdf (15 pages, 5395132 bytes).
+ 75i,13n,79p,1020b,579s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ </tmp/texfonts/pk/ljfour/jknappen/ec/ectt0900.600pk> </tmp/texfonts/pk/ljfou
+r/jknappen/ec/ectt1000.600pk></usr/share/texlive/texmf-dist/fonts/type1/public/
+amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfon
+ts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/c
+mmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pf
+b></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/
+share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/te
+xlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/
+texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-d
+ist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fon
+ts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/l
+mtt8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/urw/helvetic/uhvro8a.pfb></usr/share/texlive/texmf-
+dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type
+1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utm
+ri8a.pfb>
+Output written on build/main.pdf (18 pages, 5415170 bytes).
 PDF statistics:
- 650 PDF objects out of 1000 (max. 8388607)
- 406 compressed objects within 5 object streams
- 69 named destinations out of 1000 (max. 500000)
- 48514 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 754 PDF objects out of 1000 (max. 8388607)
+ 479 compressed objects within 5 object streams
+ 86 named destinations out of 1000 (max. 500000)
+ 51095 words of extra memory for PDF output out of 51595 (max. 10000000)
 

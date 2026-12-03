@@ -19,7 +19,8 @@ Armen Avetisyan, Manuel D{\"a}hnert, Angela Dai, Manolis Savva, Angel~X. Chang,
   and Matthias Nie{\ss}ner.
 \newblock {Scan2CAD}: Learning {CAD} model alignment in {RGB-D} scans.
 \newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
-  Pattern Recognition}, pages 2614--2623, 2019.
+  Pattern Recognition}, pages 2609--2618, 2019.
+\newblock \url{https://doi.org/10.1109/CVPR.2019.00272}.
 
 \bibitem{sam3}
 Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu,

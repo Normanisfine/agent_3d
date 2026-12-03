@@ -3,9 +3,10 @@
 \section{Token accounting for the agent supervisor}
 \label{app:tokens}
 
-The runtime ledger records worker calls but not the supervising agent, which in AHA-driven-short accounted for 93.4\% of input tokens (26.0M of 27.9M). We therefore read the supervisor's own session log, which records the token usage of each model call, and grouped calls by the action that preceded them. A call that followed a \texttt{sleep} or an empty poll of a running command is counted as waiting. The grouping is heuristic; token counts are as recorded.
+This audit describes the earlier sleep-and-poll run, not the corrected
+blocking-wait rerun in Table~\ref{tab:auto-floorplan209}. The runtime ledger records worker calls but not the supervising agent, which in AHA-driven-short accounted for 93.4\% of input tokens (26.0M of 27.9M). We therefore read the supervisor's own session log, which records the token usage of each model call, and grouped calls by the action that preceded them. A call that followed a \texttt{sleep} or an empty poll of a running command is counted as waiting. The grouping is heuristic; token counts are as recorded.
 
-The original AHa-3D total includes context compaction and omits three external image reviews. Each inventory run counts the shared reference review once. Token records were missing for 3 of 98 short-wait, 1 of 67 long-wait and 10 of 80 auto runtime calls.
+The original AHa-3D total includes context compaction and omits three external image reviews. Each inventory run counts the shared reference review once. For those earlier runs, token records were missing for 3 of 98 short-wait, 1 of 67 long-wait and 10 of 80 auto runtime calls.
 
 \begin{table}[h]
 \centering
@@ -31,7 +32,7 @@ The 149 waiting calls processed 18.4M cached and 53k uncached input tokens and p
 \begin{table}[h]
 \centering
 \small
-\caption{Estimated token cost (USD) on FloorPlan209 split by token type.}
+\caption{Historical runs preceding the corrected reruns in Table~\ref{tab:auto-floorplan209}: estimated token cost (USD) split by token type.}
 \label{tab:cost-split}
 \begin{tabular}{lrrrr}
 \toprule
@@ -46,3 +47,71 @@ AHA-auto & 0.78 & 7.43 & 2.57 & 10.78 \\
 \end{table}
 
 Moving from short to long waits removed \$16.76 of cached input, the cost of re-reading history, while the other two columns barely changed. AHA-auto spends little on cached input; most of its cost is fresh worker input, which points to smaller worker requests as the next saving.
+
+\paragraph{Corrected rerun accounting.}
+Table~\ref{tab:auto-floorplan209} uses experiment 10's short blocking-wait
+and plain-auto runs and experiment 11's auto-checklist run. Tokens include
+runtime calls and, for driven, the outer supervisor, including failed attempts.
+All 119 recorded checklist runtime invocation logs contain a completed usage
+event; experiment 10's usage audit likewise reports no missing usage logs.
+Shared reference preparation, checklist generation, smoke tests, monitoring,
+evaluation and compute charges are excluded. Cached input is a subset of input
+and reasoning tokens are included in output. These are nominal API-equivalent
+costs, not measured Codex charges. All runs retain their final exported scenes
+for scoring even when final controller acceptance fails.
+
+\paragraph{Waiting policies.}
+The AHA-driven condition in Table~\ref{tab:auto-floorplan209} waits up to one
+second at launch and then blocks on the running command for up to 15 seconds
+per check, without separate sleeps. The longer-wait condition uses 30 seconds
+at launch and 60 seconds per check. Both differ from the historical
+sleep-and-poll condition audited above.
+
+Construction allows no whole-room repair continuations. Driven and plain auto
+use source images and the prepared reference; auto + Checklist also receives
+an inventory. Nominal prices are \$1, \$10 and \$50 per million cached input,
+uncached input and output tokens, respectively.
+
+\paragraph{Why blocking waits reduce supervision calls.}
+A sleep-and-poll loop returns control to the supervisor after a fixed sleep
+and again after checking the worker, even when construction has not finished.
+Each return can trigger a model call that processes the conversation history.
+A blocking wait instead remains attached to the running command until it
+finishes or reaches the wait limit, eliminating a separate sleep call and
+allowing control to return as soon as the worker finishes.
+
+\paragraph{Waiting-policy comparison.}
+The sleep-and-poll condition uses 27.96M total tokens and correctly places
+16 targets by fitted-scale box overlap (1.75M tokens per target). Blocking
+for up to 15 seconds uses 18.61M tokens and places 14 targets (1.33M per
+target): 33\% fewer total tokens and 24\% fewer per target. Increasing the
+blocking limit to 60 seconds also places 14 targets but uses 20.01M tokens
+(1.43M per target). A longer wait limit therefore provides no additional
+saving in these runs. Plans and runtime behavior also differ between the
+sleep-and-poll and blocking conditions, so this is not a controlled ablation
+of waiting policy alone.
+
+\paragraph{Controlled parallel-build test.}
+Four Blender workers build the same four objects in 6.63 seconds against
+11.32 with one worker (41\% less, or $1.71\times$ speedup), using deterministic
+model responses with two-second delays and scripted reviews. Both conditions
+commit every object and preserve existing geometry and cameras. This measures
+build overlap under a controlled workload; the single-room results in Table~\ref{tab:auto-floorplan209} do
+not establish a general end-to-end speedup, and their recorded time spans
+differ in whether preparation is included.
+
+\begin{table}[h]
+\centering\small
+\caption{Recorded token breakdown for the conditions in Table~\ref{tab:auto-floorplan209}.}
+\label{tab:execution-token-breakdown}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Token type & Original & AHA-driven & AHA-auto & Auto + Checklist \\
+\midrule
+Cached input tokens & 17,673,472 & 17,313,920 & 1,927,808 & 1,629,568 \\
+Uncached input tokens & 557,515 & 1,162,145 & 879,881 & 1,193,468 \\
+Output tokens & 80,492 & 137,895 & 96,552 & 121,256 \\
+\bottomrule
+\end{tabular}
+\end{table}
