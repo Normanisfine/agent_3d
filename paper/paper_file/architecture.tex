@@ -1,42 +1,47 @@
 \subsection{Planning and scheduling object reconstruction}
 \label{sec:architecture}
-In the original AHa-3D, one agent builds and revises the room in sequence.
-Our two controllers share a planning agent that uses the detector inventory
-and source images to identify which objects each task needs or changes
-(Figure~\ref{fig:blueprint}). For example, a lamp must wait for its desk,
-but a chair can be built in parallel. The runtime orders conflicting edits
-and runs independent builds in separate scene copies as resources
-permit. Before merging an edit, both controllers check the geometry, cameras
-and unrelated objects, and review the candidate in the context of the room.
+Original AHa-3D uses a single agent to plan the room and reconstruct its
+objects sequentially. Independent objects therefore wait for one another despite opportunities
+for parallel construction. Meanwhile, scene-wide instructions and accumulated
+repair history may distract the agent from individual objects and fine details. We address these limitations through two design
+choices: object-group planning with support dependencies, and hierarchical
+coordination of construction agents (Figure~\ref{fig:blueprint}).
+
+\textbf{Object-group planning with support dependencies.}
+We replace the scene-level object list with a graph of smaller construction
+tasks. The planning agent groups nearby objects into a task and identifies
+physical-support relationships between tasks. For example, items on a table
+depend on the table being constructed, whereas a chair elsewhere in the room
+can be built independently. Each worker receives a small object group and relevant evidence, focusing
+its context on local arrangement and detail. Independent tasks can execute
+in parallel, while support dependencies give workers existing geometry on
+which to place objects, reducing the risk of floating reconstructions.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.78\linewidth]{figures/parallelism.pdf}
-\caption{Planning, construction and repair in the original AHa-3D and the
-two controllers. Both controllers use the same checks before merging a
-worker's edits, and the assembled room then goes to final review. AHA-auto
-replaces the model supervisor's dispatch and waiting with a Python scheduler.}
+\includegraphics[width=0.70\linewidth]{figures/parallelism.pdf}
+\caption{From sequential reconstruction to hierarchical construction.
+Support dependencies organize parallel construction tasks. AHA-driven
+uses an LLM supervisor; AHA-auto uses a Python scheduler. Both check edits
+before merging them into the shared scene.}
 \label{fig:blueprint}
 \end{figure}
 
-\textbf{AHA-driven} asks whether a model supervisor can run parallel
-workers. The planning agent stays on as supervisor. It selects
-source views, assigns tasks to workers and uses local reviews and the room
-history to accept edits or request repairs within a per-task attempt limit.
-Each progress check can send the
-room history through the model again. We compare a short-wait policy, AHA-driven-short
-(typically one second at launch and 15--20 seconds between checks), with
-a long-wait policy, AHA-driven-long (requests of up to 30 seconds at launch
-and 60 seconds thereafter).
+\textbf{Hierarchical multi-agent coordination.}
+A supervisor coordinates one to four construction agents according to the
+task graph. Workers build and repair their assigned object groups in separate
+scene copies; the runtime checks geometry, cameras and unrelated objects
+before merging their edits. Room-level coordination is thus separated from object-level construction.
+We implement the supervisor in two ways. In \textbf{AHA-driven}, an LLM agent dispatches
+ready tasks, monitors workers and uses review feedback to request repairs.
+In \textbf{AHA-auto}, a Python
+scheduler performs dispatch, waiting and retry control. These operations
+follow explicit task states, dependencies and attempt limits, making them
+amenable to programmatic execution. Models still plan, construct and review
+the scene, but routine supervision no longer requires a model call.
 
-\textbf{AHA-auto} asks what changes when the model leaves the waiting loop.
-The planning agent hands its dependency graph to a Python
-scheduler. The scheduler dispatches ready tasks, waits for workers and
-enforces retry limits. It refers critical tasks and failed repairs to a
-supervisor. When a task exhausts its attempts, the scheduler blocks its
-dependents and continues with independent work.
-
-We report elapsed time and estimated token cost for each controller run
-(Table~\ref{tab:auto-floorplan209}). We price recorded cached input,
-uncached input and output tokens separately, at nominal rates of \$1, \$10
-and \$50 per million, and exclude host and GPU costs.
+The same architecture can incorporate the visual checklist described above.
+In \textbf{AHA-auto + Checklist}, the planner accounts for each inventory
+entry and assigns its boxes and crops to the responsible worker. This couples
+explicit object coverage with focused construction and dependency-aware
+scheduling.

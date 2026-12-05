@@ -45,8 +45,9 @@ them, most by moving objects it had built, and adds 40 of its own.
 \textbf{Execution.} On one AI2-THOR room, with one run per controller, an
 agent supervising parallel workers spent 71\% of its input tokens waiting. A
 Python scheduler that takes over dispatch and waiting cut estimated token cost
-by 60\% relative to AHa-3D, while completing less of its plan. The two changes
-were evaluated separately.
+by 43\% relative to AHa-3D, with 13 correctly placed targets against eight.
+Adding a checklist and retaining verified failed candidates raises this to
+20, at a construction token cost of \$19.63; preparation is excluded.
 \end{abstract}
 
 \section{Introduction}
@@ -59,9 +60,9 @@ We address each with a change to the harness. For small objects, the agent recei
 \item A size-binned evaluation on CA-1M that separates objects never built from objects built in the wrong place, with thresholds fixed before held-out scoring.
 \item Three changes for small objects: an all-objects instruction, a detector inventory, and a revised inventory with a checklist. Correct placements under 50\,cm rise from 6 of 543 to 71, 101 and 142. Each beats the baseline in all six rooms; differences among them are not significant.
 \item A diagnosis of what remains: the checklist's boxes alone locate 194 small targets, of which the agent keeps 102, displaces 57 and merges 35 into other instances.
-\item Two controllers for parallel builds, compared on one AI2-THOR room: a Python scheduler cut estimated token cost by 60\% relative to AHa-3D while completing less of its plan.
+\item Two controllers for parallel builds, compared on one AI2-THOR room: a Python scheduler cut estimated token cost by 43\% relative to AHa-3D while placing 13 targets against eight; adding a checklist and candidate retention raised this to 20.
 \end{itemize}
-The two studies were not combined. Appendix~\ref{sec:physics-plan} adds a pilot test of how recovered objects respond to a push.
+A FloorPlan209 follow-up combines the checklist with the scheduler; the six-room CA-1M study remains separate. Appendix~\ref{sec:physics-plan} adds a pilot test of how recovered objects respond to a push.
 
 \section{Related Work}
 \textbf{Agentic 3D scene reconstruction.}
@@ -98,9 +99,13 @@ set~\cite{boxer}, which favors Inventory.
 
 \textbf{AI2-THOR.} On FloorPlan209, we compare the original AHa-3D,
 AHA-driven and AHA-auto by elapsed time, estimated token cost and placement
-accuracy on the same 34 targets. A separate four-object Blender test isolates
-the effect of parallel scheduling by timing one worker and four workers
-under the same simulated model latency.
+accuracy on the same 34 targets. All three designs use GPT-6 Astra at medium
+reasoning effort, 12--15 tasks, up to four workers and three attempts per task.
+Driven and auto + Checklist retain verified candidates after failed visual
+review, whereas plain auto discards them; the checklist comparison also changes
+retention. Appendix~\ref{app:tokens} gives waiting policies and cost accounting.
+A separate four-object test isolates parallel
+build overlap under simulated model latency.
 
 \input{reconstruction}
 \input{systems-results}
@@ -117,11 +122,10 @@ each instance at its entry and moving it only when the camera views
 contradict it targets the first mechanism; the second needs a stricter test
 for duplicates.
 
-\textbf{Waiting is a harness cost.} On FloorPlan209, the Python scheduler
-removed the supervisor's waiting calls, but one failed review blocked eight
-dependent tasks, so its lower cost also reflects less completed work. Its
-remaining cost is mostly uncached worker input (\$7.43 of \$10.78), which
-smaller task-scoped requests could reduce.
+\textbf{Waiting is a harness cost.} Python scheduling removes supervisor
+waiting calls; dependency recovery prevents failed parents from automatically
+blocking descendants. The reruns improve cost per placed target, but none
+passes final controller acceptance.
 
 \section{Limitations}
 The small-object study covers six of 15 held-out rooms, with one run per
@@ -131,21 +135,22 @@ we ran neither Inventory's instruction with the revised inventory nor the
 checklist with Boxer's boxes. Matching ignores category and shape, its 10\,cm
 floor is lenient for objects under 20\,cm, unmatched instances carry no
 penalty, and CA-1M leaves some real objects unannotated. The efficiency study
-has one room and one run per controller, the long-wait run reused a plan, the
-scheduler run completed fewer tasks, and token prices are nominal. The
-studies use different models, and no system combines the checklist with the
-scheduler, so we do not claim that fidelity and cost improve together. The
+has one room and one run per condition, and token prices are nominal.
+Reruns change plans and runtime behavior as well as waiting policy; the
+checklist comparison changes both inventory and failed-candidate retention.
+Preparation is excluded from rerun time and cost but included in the original
+time. The studies use different models, and the combined checklist/scheduler
+result on one room does not establish a general improvement. The
 physics test (Appendix~\ref{sec:physics-plan}) is a pilot without ground truth.
 
 \section{Conclusion}
-Harness design decided both what the agent built and what it cost. On six
-held-out CA-1M rooms, an all-objects instruction, a detector inventory and a
-revised inventory with a checklist raised correct placements under 50\,cm
-from 6 to 71, 101 and 142, yet the inventory still locates more small objects
-than the agent places. On one AI2-THOR room, a supervising agent spent most of
-its tokens waiting, and a Python scheduler cut estimated token cost by 60\%
-while completing less work. How a harness waits matters as much as how it
-builds.
+Harness design changes what an agent builds and what it costs. On six CA-1M
+rooms, instructions, inventories and checklists raise correct small-object
+placements from 6 to 142, although the inventory locates more than the agent
+places. On FloorPlan209, revised Python scheduling places 13 targets against
+eight at 43\% lower estimated token cost. Checklist plus retention raises
+coverage to 20 at \$0.98 per target, excluding preparation. These single-room
+results motivate broader tests of coverage and scheduling together.
 \label{main-text-end}
 \clearpage
 \bibliographystyle{plain}

@@ -77,6 +77,8 @@ def export_output(runtime):
         'excluded_candidates': excluded,
         'diagnostic_candidates': eligible,
     }
+    from .checklist import audit
+    audit(runtime)
     save(runtime.output / 'output.json', receipt)
     return receipt
 

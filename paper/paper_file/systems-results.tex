@@ -1,76 +1,67 @@
-\subsection{Parallel build time and controller efficiency}
+\subsection{Cost and time per correctly placed object}
 \label{sec:parallel-time}
-\textbf{A scripted test bounds the gain from parallel builds.} Building the
-same four objects with four Blender workers reduced elapsed time from 11.32
-to 6.63 seconds (41\%, or $1.71\times$ speedup). Both conditions used four deterministic
-model responses with a two-second delay per build and scripted visual reviews.
-Both committed all four objects and preserved the existing objects and cameras.
-Parallel execution overlapped independent builds, while edits to the shared
-scene remained serial. This is a best case for a scripted workload, not
-an end-to-end result: on FloorPlan209 the AHA-driven-short session ran longer
-than the original (49.8 against 42.1 minutes, over spans that differ;
-Table~\ref{tab:auto-floorplan209}).
-
-\textbf{An agent supervisor places the most objects on FloorPlan209.}
-AHA-driven-short achieved the highest
-placement counts under all four criteria (Table~\ref{tab:auto-floorplan209}).
-At fitted scale, it correctly placed 16 of 34 targets by box overlap,
-compared with seven for original AHa-3D.
-Among the 12 targets from 20 to under 50\,cm, correct placements rose from
-one to five by overlap and from one to six by center and size. All four runs
-missed the six targets under 20\,cm by overlap. The driven and auto runs
-used the same prepared reference, 37 Boxer detections and crops, and GPT-6
-Astra at medium reasoning effort. We scored each exported scene using its
-authored instance groups.
+Table~\ref{tab:auto-floorplan209} compares recorded cost and time per correctly
+placed object on 34 FloorPlan209 targets. Both divide whole-run expenditure
+by fitted-scale center-and-size placements, accounting for coverage rather
+than measuring individual build latency.
 
 \begin{table}[!htbp]
 \centering\small
-\caption{FloorPlan209, one run per controller. Placement counts (higher is
-better) use 34 targets and 32 camera positions; criteria and scales are
-defined in Section~\ref{sec:eval-protocol}. Time covers the original session
-through handoff, the driven sessions from initialization to report, and the
-auto construction run, so the spans differ. Cost per target divides cost by
-the fitted-scale overlap count.}
+\caption{FloorPlan209, one run per condition: 34 targets, including 18 under
+50\,cm. Per-target efficiency uses fitted-scale center-and-size placements.
+Baseline time includes preparation; the three designs exclude preparation
+and Checklist generation from time and cost. No scene passes final review.}
 \label{tab:auto-floorplan209}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Measure & Original AHa-3D & AHA-driven-short & AHA-driven-long & AHA-auto \\
+Measure & Original & AHA-driven & AHA-auto & Auto + Checklist \\
 \midrule
-Box overlap, fitted scale & 7 & \textbf{16} & 10 & 11 \\
-Box overlap, fixed scale & 6 & \textbf{9} & 6 & 4 \\
-Center and size, fitted scale & 8 & \textbf{20} & 11 & 13 \\
-Center and size, fixed scale & 8 & \textbf{14} & 9 & 7 \\
+Center and size, fitted scale & 8 & 16 & 13 & \textbf{20} \\
+Cost per target placed (USD) & 3.41 & 2.24 & 1.20 & \textbf{0.98} \\
+Minutes per target placed & 5.26 & 3.54 & 2.66 & \textbf{1.94} \\
 \midrule
-Recorded time (min) & 42.1 & 49.8 & 30.1 & 30.2 \\
-Cached input tokens & 17,673,472 & 27,124,992 & 10,356,352 & 783,872 \\
-Uncached input tokens & 557,515 & 759,533 & 591,371 & 742,829 \\
-Output tokens & 80,492 & 76,564 & 76,693 & 51,434 \\
-Total recorded tokens & 18,311,479 & 27,961,089 & 11,024,416 & 1,578,135 \\
-Estimated token cost (USD) & 27.27 & 38.55 & 20.10 & \textbf{10.78} \\
-Cost per target placed (USD) & 3.90 & 2.41 & 2.01 & \textbf{0.98} \\
+Box overlap, fitted scale & 7 & 14 & 10 & \textbf{20} \\
+Box overlap, fixed scale & 6 & \textbf{9} & 7 & 8 \\
+Center and size, fixed scale & 8 & 11 & 11 & \textbf{14} \\
+Small targets, center and size, fitted & 1 & 6 & 5 & \textbf{11} \\
+\midrule
+Recorded time (min) & 42.1 & 56.7 & 34.5 & 38.8 \\
+Total recorded tokens & 18,311,479 & 18,613,960 & 2,904,241 & 2,944,292 \\
+Estimated token cost (USD) & 27.27 & 35.83 & \textbf{15.55} & 19.63 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{The supervisor spent most of its tokens waiting.} While Blender workers built
-objects, the supervisor repeatedly checked whether they had finished, and each
-call processed the conversation history again (mean context 121k tokens).
-In the short-wait run, 149 of the supervisor's 216 calls only slept or polled
-a running command; they used 71\% of its input tokens and an estimated
-\$19.78 of the run's \$38.55 (Appendix~\ref{app:tokens}, Table~\ref{tab:supervisor-calls}). The long-wait run
-used 118 supervisor calls and cost \$20.10. Its savings came almost entirely
-from cached input (\$27.12 to \$10.36), while uncached input and output
-changed little. It also reused the existing plan and completed four of six
-tasks, so the savings cannot be attributed to waiting alone.
+\textbf{Focused construction lowers the cost and time per placement.}
+AHA-driven places 16 targets against eight for sequential AHa-3D. Although
+its total cost and time increase, cost per correctly placed object falls
+from \$3.41 to \$2.24, and time from 5.26 to 3.54 minutes. AHA-auto places
+13 targets at \$1.20 and 2.66 minutes each. Auto + Checklist places 20,
+including 11 small targets against five for plain auto, at \$0.98 and
+1.94 minutes each. Its additional coverage more than offsets the increase
+in total cost and time over plain auto.
 
-\textbf{Python scheduling cut cost, and completed less work.} AHA-auto cost \$10.78,
-60\% less than original AHa-3D and 72\% less than AHA-driven-short. If its ten
-unrecorded calls cost as much as the average recorded call, the estimate rises
-to about \$12.3 (55\% below the original, \$1.12 per target). Per target placed by fitted-scale overlap, the four runs cost
-\$3.90, \$2.41, \$2.01 and \$0.98. AHA-auto matched AHA-driven-short's five
-placements from 20 to under 50\,cm but placed 11 of 34 targets overall against
-16, because a failed review blocked eight dependent tasks. It outperformed
-original AHa-3D by overlap only when scale was fitted
-(Table~\ref{tab:auto-floorplan209}).
-Accounting details and the split by token type are in Appendix~\ref{app:tokens} (Table~\ref{tab:cost-split}).
+\textbf{Waiting repeatedly brings the supervisor back into the loop.}
+In a sleep-and-poll pattern, the supervisor sleeps for 15--20 seconds, then
+checks the worker with a one-second poll. If construction is unfinished,
+the cycle repeats. Both tool returns can trigger another model call,
+reprocessing the conversation even though no new construction decision is
+needed. In the audited supervisor session, 149 of 216 calls only slept or
+polled; these consumed 71\% of supervisor input tokens, with a mean context
+of 121k tokens. Repeated inference, rather than sleep itself, incurs this cost.
+
+\textbf{Blocking waits reduce calls; programmatic scheduling removes them.}
+A blocking wait returns when the worker finishes or the wait limit expires,
+combining waiting and checking in one operation. AHA-driven in Table~\ref{tab:auto-floorplan209}
+uses blocking waits of up to 15 seconds. AHA-auto moves this monitoring into
+Python, so waiting does not invoke the supervisor model. Cached input falls
+from 17.31M tokens for driven to 1.93M for auto, alongside the lower cost per
+placement. Appendix~\ref{app:tokens} gives the audit and waiting-policy
+comparison, including the finding that a 60-second limit did not improve
+on 15 seconds in these runs.
+
+These are single-room comparisons: plans and retention policies differ,
+and the checklist condition changes both inventory and retention. Preparation
+scopes differ (Table~\ref{tab:auto-floorplan209}), so per-object figures do
+not represent matched end-to-end pipelines.
