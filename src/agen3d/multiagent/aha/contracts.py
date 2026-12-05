@@ -28,8 +28,15 @@ class Work(Record):
         return self
 
 
+class ChecklistDecision(Record):
+    action: Literal["built", "duplicate", "part", "skipped"]
+    object_id: str = ""
+    reason: str = ""
+
+
 class Plan(Record):
     summary: str
+    inventory_decisions: dict[str, ChecklistDecision] = Field(default_factory=dict)
     tasks: list[Work] = Field(min_length=1, max_length=32)
 
     @model_validator(mode='after')
@@ -174,6 +181,7 @@ class Config(Record):
     timeout_s: int = Field(default=1200, ge=1, le=7200)
     host_hourly_usd: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     compute_reservation_usd: float = Field(default=.1, gt=0, allow_inf_nan=False)
+    checklist_path: str | None = None
     instruction: str = 'Reconstruct the room faithfully using the supplied source evidence.'
 
     def exempt(self, spec):
@@ -214,7 +222,7 @@ class Config(Record):
 def load(path, *, room_input=None, output=None):
     path = Path(path).resolve()
     c = Config.model_validate_json(path.read_text())
-    for name in ('aha_repo', 'blender', 'python', 'source_scene', 'layout_spec', 'output'):
+    for name in ('aha_repo', 'blender', 'python', 'source_scene', 'layout_spec', 'output', 'checklist_path'):
         value = getattr(c, name)
         if value:
             # Resolving a virtualenv interpreter symlink bypasses pyvenv.cfg.
@@ -251,5 +259,17 @@ def layout(c, scene):
 
 def initial_plan_schema(config):
     """Constrain the initial planner response without limiting later repair plans."""
-    return create_model('Plan', __base__=Plan, tasks=(list[Work],
-        Field(min_length=config.initial_task_min, max_length=config.initial_task_max)))
+    base = Plan
+    fields = {}
+    if getattr(config, 'checklist_path', None):
+        from .checklist import validate_plan, items
+        count = len(items(config.checklist_path))
+        fields['inventory_decisions'] = (dict[str, ChecklistDecision], Field(min_length=count, max_length=count, description='Exactly one decision for every supplied checklist item ID. Built is a planned separate root; duplicate and part reference a planned root and require a reason; skipped requires a reason and empty object_id.'))
+        class ChecklistPlan(Plan):
+            @model_validator(mode='after')
+            def account_for_every_item(self):
+                validate_plan(self, config.checklist_path)
+                return self
+        base = ChecklistPlan
+    return create_model('Plan', __base__=base, tasks=(list[Work],
+        Field(min_length=config.initial_task_min, max_length=config.initial_task_max)), **fields)

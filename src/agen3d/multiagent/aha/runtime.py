@@ -235,6 +235,11 @@ class Runtime:
                         if row.get('kind') == 'collection' and row.get('status') == 'registered'}
 
     def call(self, role, schema, packet, images, *, strong=False, retry=False):
+        if role == 'plan' or issubclass(schema, Proposal):
+            from .checklist import context
+            extra, crops = context(self.c, packet.get('task'), self.output)
+            packet = {**packet, **extra}
+            images = {**images, **crops}
         spec = self.c.supervisor if strong else self.c.worker
         holdback = self.c.judge_holdback + (
             self.c.repair_holdback if not strong or role in {'plan', 'reference_review'} else 0)
