@@ -56,7 +56,10 @@ All 119 recorded checklist runtime invocation logs contain a completed usage
 event; experiment 10's usage audit likewise reports no missing usage logs.
 Shared reference preparation, checklist generation, smoke tests, monitoring,
 evaluation and compute charges are excluded. Cached input is a subset of input
-and reasoning tokens are included in output. These are nominal API-equivalent
+and reasoning tokens are included in output. Table~\ref{tab:auto-floorplan209}
+divides cost by fitted-scale center-and-size placements; divided by
+fitted-scale box-overlap placements, the costs per target are \$3.90, \$2.56,
+\$1.56 and \$0.98. These are nominal API-equivalent
 costs, not measured Codex charges. All runs retain their final exported scenes
 for scoring even when final controller acceptance fails.
 
@@ -115,3 +118,12 @@ Output tokens & 80,492 & 137,895 & 96,552 & 121,256 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Where the remaining cost goes.}
+At nominal prices, blocking waits do not remove the supervisor's re-reading:
+cached input is still \$17.31 of AHA-driven's \$35.83. Python scheduling
+removes most of it (\$1.93 for AHA-auto), and uncached worker input becomes
+the largest share: \$8.80 of \$15.55 for AHA-auto and \$11.93 of \$19.63
+for auto + Checklist. Each build, repair and review call starts a new session
+that resends its instructions, the reference geometry, the current inventory
+and every source image, so smaller task-scoped requests are the next saving.

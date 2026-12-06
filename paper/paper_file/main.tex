@@ -42,9 +42,9 @@ which the agent accounts for every entry to 142. Each step beats the baseline
 in every room, although differences between steps are not significant on six
 rooms. The checklist's boxes alone locate 194 objects; the agent loses 92 of
 them, most by moving objects it had built, and adds 40 of its own.
-\textbf{Execution.} On one AI2-THOR room, with one run per controller, an
-agent supervising parallel workers spent 71\% of its input tokens waiting. A
-Python scheduler that takes over dispatch and waiting cut estimated token cost
+\textbf{Execution.} On one AI2-THOR room, an earlier sleep-and-poll supervisor
+of parallel workers spent 71\% of its input tokens waiting. With one run per
+controller, a Python scheduler that takes over dispatch and waiting cut estimated token cost
 by 43\% relative to AHa-3D, with 13 correctly placed targets against eight.
 Adding a checklist and retaining verified failed candidates raises this to
 20, at a construction token cost of \$19.63; preparation is excluded.
@@ -55,7 +55,7 @@ Editable 3D scenes built from monocular video matter for embodied AI, where a ro
 
 AHa-3D exposes two bottlenecks that a change of harness can address. First, it omits the small objects that make a room useful: across six held-out CA-1M rooms it left 531 of 543 objects under 50\,cm without any reconstruction (Figure~\ref{fig:results}a), and on an AI2-THOR room it correctly placed one of 18. Second, one agent builds and revises the whole room in sequence: that AI2-THOR run took 42 minutes and 18.3 million tokens, and CA-1M runs averaged over an hour.
 
-We address each with a change to the harness. For small objects, the agent receives a multi-scale visual inventory of 3D boxes and crops, and a checklist on which it must label every entry as built, duplicate, part or skipped. For execution, a planning agent extracts a dependency graph so that independent objects are built by parallel Blender workers. An agent supervising those workers spent 71\% of its input tokens on calls that only slept or polled (Appendix~\ref{app:tokens}), so a second controller moves dispatch and waiting into a Python scheduler. Our contributions:
+We address each with a change to the harness. For small objects, the agent receives a multi-scale visual inventory of 3D boxes and crops, and a checklist on which it must label every entry as built, duplicate, part or skipped. For execution, a planning agent extracts a dependency graph so that independent objects are built by parallel Blender workers. In an earlier run, an agent supervising those workers spent 71\% of its input tokens on calls that only slept or polled (Appendix~\ref{app:tokens}), so a second controller moves dispatch and waiting into a Python scheduler. Our contributions:
 \begin{itemize}[leftmargin=1.3em,itemsep=0.5pt,topsep=1pt,parsep=0pt]
 \item A size-binned evaluation on CA-1M that separates objects never built from objects built in the wrong place, with thresholds fixed before held-out scoring.
 \item Three changes for small objects: an all-objects instruction, a detector inventory, and a revised inventory with a checklist. Correct placements under 50\,cm rise from 6 of 543 to 71, 101 and 142. Each beats the baseline in all six rooms; differences among them are not significant.
@@ -125,7 +125,7 @@ for duplicates.
 \textbf{Waiting is a harness cost.} Python scheduling removes supervisor
 waiting calls; dependency recovery prevents failed parents from automatically
 blocking descendants. The reruns improve cost per placed target, but none
-passes final controller acceptance.
+passes final controller acceptance. Appendix~\ref{app:tokens} locates the remaining cost.
 
 \section{Limitations}
 The small-object study covers six of 15 held-out rooms, with one run per
